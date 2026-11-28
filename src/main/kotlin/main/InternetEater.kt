@@ -3,7 +3,6 @@ package main
 import com.google.common.flogger.FluentLogger
 import utils.auto.AutomatedHandler
 import utils.rabbit.RabbitHoleHandler
-import utils.rabbit.solicitRHHandler
 import java.io.IOException
 import java.net.CookieHandler
 import java.net.CookieManager
@@ -109,7 +108,7 @@ class InternetEater private constructor(
     )
 
     internal constructor(auto: AutomatedHandler) : this(
-        auto.url,
+        auto.origUrl,
         PageType.AUTOMATED,
         null,
         null,
@@ -283,7 +282,7 @@ class InternetEater private constructor(
             }
 
             if (pageType == PageType.RABBIT_HOLE) {
-                return solicitRHHandler(urlString)
+                TODO("Cannot handle rabbit hole") // solicitRHHandler(urlString)
             }
 
             if (pageType == PageType.AUTOMATED) {

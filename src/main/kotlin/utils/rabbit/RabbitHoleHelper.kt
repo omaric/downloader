@@ -16,10 +16,10 @@ object RabbitHoleHelper {
      * If findAll, all getLinks on the page are returned. No dupes. Closes reader. Reader can't be null.
      */
     @Throws(IOException::class)
-    fun getLinks(reader: HtmlReader, specifier: String, findAll: Boolean): MutableList<String?> {
+    fun getLinks(reader: HtmlReader, specifier: String, findAll: Boolean): MutableList<String> {
         // Find text getLinks
         var tag: String
-        val links: MutableList<String?> = ArrayList<String?>()
+        val links: MutableList<String> = mutableListOf()
         try {
             while ((reader.getNextOpenLinkTag().also { tag = it }).isNotEmpty()) {
                 // See if it matches specifier
@@ -42,7 +42,7 @@ object RabbitHoleHelper {
      * string. Closes reader.
      */
     @Throws(IOException::class)
-    fun getLinkByInnerHtml(reader: HtmlReader, specifier: String): String? {
+    fun getLinkByInnerHtml(reader: HtmlReader, specifier: String): String {
         // Find text getLinks
         var tag: String
         try {
@@ -51,7 +51,7 @@ object RabbitHoleHelper {
                 val innerHtml = grabInnerHtmlFromWholeLink(tag)
                 if (innerHtml != null && innerHtml.contains(specifier)) {
                     // get link
-                    return grabHrefFromLinkTag(tag)
+                    return grabHrefFromLinkTag(tag) ?: ""
                 }
             }
             return ""
@@ -66,9 +66,9 @@ object RabbitHoleHelper {
      * be null.
      */
     @Throws(IOException::class)
-    fun getImgLinks(reader: HtmlReader, specifier: String, findAll: Boolean): MutableList<String?> {
+    fun getImgLinks(reader: HtmlReader, specifier: String, findAll: Boolean): MutableList<String> {
         var tags: MutableList<String>?
-        val links: MutableList<String?> = ArrayList()
+        val links: MutableList<String> = mutableListOf()
         try {
             while ((getNextOpenLinkWithAnotherTag(reader).also { tags = it }) != null) {
                 // tags can't be null here, but the compiler doesn't know that
@@ -96,9 +96,9 @@ object RabbitHoleHelper {
      * null. If findAll, all image sources on the page are returned. Closes reader.
      */
     @Throws(IOException::class)
-    fun getImgSrc(reader: HtmlReader, specifier: String, findAll: Boolean): MutableList<String?> {
+    fun getImgSrc(reader: HtmlReader, specifier: String, findAll: Boolean): MutableList<String> {
         var tag: String
-        val imgSources: MutableList<String?> = ArrayList<String?>()
+        val imgSources= mutableListOf<String>()
         try {
             while ((reader.getNextImgTag().also { tag = it }).isNotEmpty()) {
                 val imgSrc = grabAttribute(tag, "src")

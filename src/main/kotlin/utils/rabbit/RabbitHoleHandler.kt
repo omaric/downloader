@@ -69,13 +69,13 @@ class RabbitHoleHandler {
     }
 
     /** A bundle of vars to pass from handle to the subhandlers.  */
-    private class RabbitPackage {
-        var reader: HtmlReader? = null
-        var specifier: String? = null
-        var findAll: Boolean = false
-        var thisPage: String? = null
-        var nextCommands: CommandTrioQueue? = null
-    }
+    private class RabbitPackage(
+        var reader: HtmlReader,
+        var specifier: String,
+        var findAll: Boolean = false,
+        var thisPage: String? = null,
+        var nextCommands: CommandTrioQueue? = null,
+    )
 
     /**
      * Handle the rabbit hole. A subhandler handles the first command, and recurses on the rest of
@@ -98,12 +98,13 @@ class RabbitHoleHandler {
         val ct = commands.element()
         newPage(thisPage).use { reader ->
             // Package all the arguments
-            val pkg = RabbitPackage()
-            pkg.reader = reader
-            pkg.specifier = ct!!.specifier
-            pkg.findAll = ct.findAll
-            pkg.thisPage = thisPage
-            pkg.nextCommands = commands.sublist()
+            val pkg = RabbitPackage(
+            reader = reader,
+            specifier = ct!!.specifier!!,
+            findAll = ct.findAll,
+            thisPage = thisPage,
+            nextCommands = commands.sublist(),
+            )
 
             // Perform command
             when (ct.command) {
@@ -148,7 +149,7 @@ class RabbitHoleHandler {
         val links = RabbitHoleHelper.getLinks(pkg.reader, pkg.specifier, pkg.findAll)
         // Proactively close the reader. We don't need it anymore and we'll be opening other readers
         // before it's auto-closed.
-        pkg.reader!!.close()
+        pkg.reader.close()
 
         if (links.isEmpty()) {
             println("FOLLOW_LINK: No getLinks found on " + pkg.thisPage)
@@ -167,7 +168,7 @@ class RabbitHoleHandler {
     @Throws(IOException::class)
     private fun followThumbs(pkg: RabbitPackage) {
         val links = RabbitHoleHelper.getImgLinks(pkg.reader, pkg.specifier, pkg.findAll)
-        pkg.reader!!.close()
+        pkg.reader.close()
 
         if (links.isEmpty()) {
             println("FOLLOW_THUMB: No getLinks found on " + pkg.thisPage)
@@ -186,13 +187,13 @@ class RabbitHoleHandler {
     @Throws(IOException::class)
     private fun downloadLinks(pkg: RabbitPackage) {
         val links = RabbitHoleHelper.getLinks(pkg.reader, pkg.specifier, pkg.findAll)
-        pkg.reader!!.close()
+        pkg.reader.close()
 
         if (links.isEmpty()) {
             println("DL_LINK: No getLinks found on " + pkg.thisPage)
         }
 
-        val absLinks: MutableList<String?> = StringUtils.absolutify(links, pkg.thisPage!!)
+        val absLinks: MutableList<String> = StringUtils.absolutify(links, pkg.thisPage!!)
         downloader.getIt(absLinks)
 
         // Stay on same page
@@ -204,13 +205,13 @@ class RabbitHoleHandler {
     @Throws(IOException::class)
     private fun downloadThumbs(pkg: RabbitPackage) {
         val links = RabbitHoleHelper.getImgLinks(pkg.reader, pkg.specifier, pkg.findAll)
-        pkg.reader!!.close()
+        pkg.reader.close()
 
         if (links.isEmpty()) {
             println("DL_THUMB: No thumbs found on " + pkg.thisPage)
         }
 
-        val absLinks: MutableList<String?> = StringUtils.absolutify(links, pkg.thisPage!!)
+        val absLinks: MutableList<String> = StringUtils.absolutify(links, pkg.thisPage!!)
         downloader.getIt(absLinks)
 
         handle(pkg.nextCommands, pkg.thisPage)
@@ -223,7 +224,7 @@ class RabbitHoleHandler {
     @Throws(IOException::class)
     private fun downloadImages(pkg: RabbitPackage) {
         val links = RabbitHoleHelper.getImgSrc(pkg.reader, pkg.specifier, pkg.findAll)
-        pkg.reader!!.close()
+        pkg.reader.close()
 
         if (links.isEmpty()) {
             println("DL_IMG: No images found on " + pkg.thisPage)
@@ -239,7 +240,7 @@ class RabbitHoleHandler {
     private fun pages(pkg: RabbitPackage) {
         // First, get the next page.
         val nextPage = RabbitHoleHelper.getLinkByInnerHtml(pkg.reader, pkg.specifier)
-        pkg.reader!!.close()
+        pkg.reader.close()
 
         // Then do this page
         println("Pages: Reanalyzing the current page.")

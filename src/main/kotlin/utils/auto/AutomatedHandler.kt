@@ -15,8 +15,8 @@ import java.net.URISyntaxException
 
 /** Main class for our Automated Handler. Uses "AI" to determine what we want to download.  */
 class AutomatedHandler(
-    private val origUrl: String,
-    private val downloader: Downloader,
+    val origUrl: String,
+    val downloader: Downloader,
 ) {
 
     /**
