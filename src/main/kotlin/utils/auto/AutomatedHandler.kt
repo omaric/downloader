@@ -79,7 +79,8 @@ class AutomatedHandler(
         logger.atInfo().log("Seeing which image to downloadAll at thumbs...")
         // First see if these are just plain thumbnails
         var strat: DownloadStrategy? = tryDirectImageStrat(
-            downloader, origUrl,
+            downloader,
+            origUrl,
             imageLink
         )
         if (strat != null) {

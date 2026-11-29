@@ -91,9 +91,7 @@ class StringUtils {
             maybePartialUrls: List<String>,
             fullUrl: String
         ): MutableList<String> {
-            return maybePartialUrls.stream()
-                .map { partial: String -> absolutify(partial, fullUrl) }
-                .collect(Collectors.toList())
+            return maybePartialUrls.map { partial: String -> absolutify(partial, fullUrl) }.toMutableList()
         }
 
         /**

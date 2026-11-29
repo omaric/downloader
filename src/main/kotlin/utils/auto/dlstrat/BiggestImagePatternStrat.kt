@@ -69,7 +69,8 @@ class BiggestImagePatternStrat private constructor(
      */
     private class ImageUriAndSize(
         val uri: String? = null,
-        val imageSize: Long = -1) {
+        val imageSize: Long = -1,
+    ) {
 
         companion object {
             val EMPTY = ImageUriAndSize()
