@@ -1,6 +1,5 @@
 package utils
 
-import com.sun.xml.internal.ws.util.StringUtils
 import main.InternetEater
 import okhttp3.CookieJar
 import okhttp3.OkHttpClient

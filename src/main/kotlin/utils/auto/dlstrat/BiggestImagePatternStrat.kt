@@ -1,7 +1,6 @@
 package utils.auto.dlstrat
 
 import com.google.common.flogger.FluentLogger
-import jdk.nashorn.internal.objects.annotations.Getter
 import main.Downloader
 import main.InternetEater
 import utils.ResourceOpener
