@@ -27,7 +27,7 @@ object ResourceOpener {
                 OkHttpClient().newBuilder().cookieJar(cookieJar).build()
             } else {
                 try {
-                    Insecure.client.newBuilder().cookieJar(cookieJar).build()
+                    Insecure.getClient().newBuilder().cookieJar(cookieJar).build()
                 } catch (e: Exception) {
                     throw RuntimeException(e)
                 }
