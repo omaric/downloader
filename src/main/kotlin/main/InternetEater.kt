@@ -143,16 +143,17 @@ class InternetEater private constructor(
         val log: FluentLogger = FluentLogger.forEnclosingClass()
         // TODO These values are used everywhere in the package. Should move to own class.
         /** turns on single threaded downloading. Use -s.  */
-        var singleThreaded: Boolean = true
+        var singleThreaded: Boolean = false
             private set
         // TODO Make function to always download with OverwriteFiles.
         //   make static and thread safe
         /** Downloads pages that we visit. Use -d.  */
-        var downloadIndexHtml: Boolean = true
+        var downloadIndexHtml: Boolean = false
             private set
 
         /** Convert HTTPS to HTTP. Useful on some sites. -t  */
         var terminateSsl: Boolean = false
+            private set
 
         /** Don't actually download anything. Use -n or --dry_run. Doesn't download index.html.  */
         var dryRun: Boolean = false
@@ -160,6 +161,7 @@ class InternetEater private constructor(
 
         // TODO Make this a flag
         var acceptAllCerts = true
+            private set
 
         private fun createDownloader(): Downloader {
             return Downloader(Downloader.OverwriteFiles.OVERWRITE)
