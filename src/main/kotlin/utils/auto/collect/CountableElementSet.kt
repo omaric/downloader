@@ -146,7 +146,7 @@ open class CountableElementSet<E> : AbstractCollection<E?> {
      * Removes all occurrences of an element, if present. Returns true if set was modified.
      * Reimplemented in CountableElementSet for efficiency.
      */
-    fun remove(e: Any?): Boolean {
+    override fun remove(e: E?): Boolean {
         return (delegate.remove(e) != null)
     }
 
@@ -173,7 +173,7 @@ open class CountableElementSet<E> : AbstractCollection<E?> {
      * Returns <tt>true</tt> if this set contains the specified element. Reimplemented because its
      * more efficient this way.
      */
-    fun contains(key: Any?): Boolean {
+    override fun contains(key: E?): Boolean {
         return delegate.containsKey(key)
     }
 
