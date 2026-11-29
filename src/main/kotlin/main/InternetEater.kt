@@ -158,9 +158,8 @@ class InternetEater private constructor(
         var dryRun: Boolean = false
             private set
 
-        val acceptAllCerts: Boolean
-            // TODO Make this a flag
-            get() = true
+        // TODO Make this a flag
+        var acceptAllCerts = true
 
         private fun createDownloader(): Downloader {
             return Downloader(Downloader.OverwriteFiles.OVERWRITE)
