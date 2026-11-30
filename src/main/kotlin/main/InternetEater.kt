@@ -65,8 +65,8 @@ class InternetEater private constructor(
             fun fromOrdinalString(str: String): PageType {
                 val ordinal = str.toInt() - 1
                 require(ordinal >= 0) { "Page type starts at 1." }
-                require(ordinal < values().size)
-                return values()[ordinal]
+                require(ordinal < entries.size)
+                return entries[ordinal]
             }
         }
     }
