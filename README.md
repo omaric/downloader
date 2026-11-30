@@ -55,3 +55,6 @@ The command-line interface also defines older page-layout modes. These modes are
 If no arguments are supplied, `InternetEater` prompts for a URL and page type. Select page type `5` for automated mode.
 ## Output
 The downloader waits for active download work to finish before printing `Done.` Downloads may include image files and, when enabled, a saved copy of the initial page.
+
+## License
+This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file for details.

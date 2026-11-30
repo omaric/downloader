@@ -16,6 +16,9 @@ import java.util.Scanner
  *
  *
  * The option flags (-s -d -l -t) come first (before, say, Rabbit args).
+ *
+ * Copyright 2026 Omari Christian
+ * License: Apache 2.0
  */
 class InternetEater private constructor(
     private val urlString: String,
