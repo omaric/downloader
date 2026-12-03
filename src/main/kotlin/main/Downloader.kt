@@ -281,8 +281,7 @@ class Downloader private constructor(overwriteFiles: OverwriteFiles, var numThre
             return Downloader(OverwriteFiles.OVERWRITE)
         }
 
-        @JvmStatic
-        fun main(args: Array<String>) {
+        fun oldMain(args: Array<String>) {
             require(args.isNotEmpty()) { "Needs something to download!" }
             // Single threaded when we enter from this class.
             val downloader = Downloader(OverwriteFiles.ASK)
