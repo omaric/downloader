@@ -62,7 +62,7 @@ class Downloader private constructor(overwriteFiles: OverwriteFiles, var numThre
 
         /**
          * change the name of the file and try again. We use random strings to try.
-         * TODO (nice) consider naming 001, 002... instead of random strings.
+         * TODO (nice): consider naming 001, 002... instead of random strings.
          */
         RANDOMIZE_FILENAME
     }
@@ -106,7 +106,6 @@ class Downloader private constructor(overwriteFiles: OverwriteFiles, var numThre
 
     /**
      * Download a bunch of getLinks at the same time.
-     * TODO: Delete this
      */
     fun getIt(links: List<String?>) {
         for (link in links) {

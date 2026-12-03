@@ -79,7 +79,7 @@ class InternetEater private constructor(
 
     /** Base constructor.  */
     init {
-        init()
+        staticInit()
     }
 
     /** Constructor for pages of images or thumb pages.  */
@@ -175,7 +175,7 @@ class InternetEater private constructor(
         }
 
         /** Initialize cookie handling.  */
-        private fun init() {
+        private fun staticInit() {
             // Auto Handle cookies... this is global
             val manager = CookieManager()
             manager.setCookiePolicy(CookiePolicy.ACCEPT_ALL)
