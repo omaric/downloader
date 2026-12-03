@@ -9,9 +9,7 @@ import utils.auto.Solution
 import java.io.IOException
 import java.net.MalformedURLException
 import java.net.URL
-import java.util.Optional
 import java.util.regex.Pattern
-import java.util.stream.Collectors
 
 /**
  * Use pattern to find biggest image instead of getting size every time. Faster than the other one, but may be buggy.
@@ -151,9 +149,7 @@ class BiggestImagePatternStrat private constructor(
          * Get a map of images to sizes. What do if size can't be found? For now we just add those.
          */
         private fun getImageSizes(uris: MutableList<String>): MutableList<ImageUriAndSize> {
-            return uris.distinct().map { uri: String ->
-                ImageUriAndSize(uri, getImageSize(uri))
-            }.toMutableList()
+            return uris.distinct().map { ImageUriAndSize(it, getImageSize(it)) }.toMutableList()
         }
 
         /** Get the size of a image at a url from the header. Can be -1. Must be abs URI and image.  */

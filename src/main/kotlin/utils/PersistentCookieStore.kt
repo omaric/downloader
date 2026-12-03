@@ -7,16 +7,16 @@ import okhttp3.HttpUrl
 class PersistentCookieStore : CookieJar {
     private val map = HashMap<HttpUrl, MutableList<Cookie>?>()
 
-    override fun loadForRequest(httpUrl: HttpUrl): List<Cookie> {
-        val baseUrl = hostAndSchemeOnly(httpUrl)
+    override fun loadForRequest(url: HttpUrl): List<Cookie> {
+        val baseUrl = hostAndSchemeOnly(url)
         val list = map[baseUrl] ?: return listOf()
         return list
     }
 
     /** Saves cookies for a URL, making sure to set the path. Overwrites existing.  */
-    override fun saveFromResponse(httpUrl: HttpUrl, cookies: List<Cookie>) {
+    override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
         // TODO test this
-        val baseUrl = hostAndSchemeOnly(httpUrl)
+        val baseUrl = hostAndSchemeOnly(url)
         val newList: MutableList<Cookie> = mutableListOf()
         for (c in cookies) {
             val newCookie = cloneSlashPath(c)

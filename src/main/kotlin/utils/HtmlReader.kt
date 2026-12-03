@@ -13,10 +13,7 @@ import java.io.Reader
 class HtmlReader internal constructor(charReader: Reader) : Closeable {
     // BufferedReader's constructor isn't that smart, so if the argument is already a
     // BufferedReader, just use that instead of creating a reader to a reader.
-    private val reader: BufferedReader = if (charReader is BufferedReader)
-        charReader as BufferedReader
-    else
-        BufferedReader(charReader)
+    private val reader: BufferedReader = charReader as? BufferedReader ?: BufferedReader(charReader)
     private val contentLength: Long = -1
 
     /** Return next link tag or empty   */

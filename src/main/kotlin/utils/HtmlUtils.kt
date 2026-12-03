@@ -120,19 +120,4 @@ object HtmlUtils {
     fun isImageDivTag(nextTag: String): Boolean {
         return isDivTag(nextTag) && nextTag.contains("url(")
     }
-
-    // This is unused and can be deleted
-    fun grabUrlFromImageDivTag(divTag: String): String? {
-        val style = grabAttribute(divTag, "style")
-        if (style != null && !style.contains("url(")) {
-            throw RuntimeException("Couldn't find url")
-        }
-        val regex = "url\\(([^\\)]+)\\)"
-        val pattern = Pattern.compile(regex)
-        val matcher = pattern.matcher(style)
-        if (matcher.find()) {
-            return matcher.group(1)
-        }
-        throw RuntimeException("url not found!")
-    }
 }

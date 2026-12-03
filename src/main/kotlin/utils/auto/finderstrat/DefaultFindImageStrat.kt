@@ -21,7 +21,6 @@ class DefaultFindImageStrat(private val images: MutableList<String>) :
         private val log: FluentLogger = FluentLogger.forEnclosingClass()
 
         /** never returns null  */
-        @JvmStatic
         @Throws(IOException::class, URISyntaxException::class)
         fun findAllThumbnailLinks(origUrl: String): Solution.FindImageStrategy {
             // Get non-empty list of thumbs

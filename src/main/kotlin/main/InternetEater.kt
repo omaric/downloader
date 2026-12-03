@@ -20,6 +20,10 @@ import java.util.Scanner
  * Copyright 2026 Omari Christian
  * License: Apache 2.0
  */
+fun main(args: Array<String>) {
+    InternetEater.main(args)
+}
+
 class InternetEater private constructor(
     private val urlString: String,
     private val pageType: PageType,
@@ -180,7 +184,6 @@ class InternetEater private constructor(
 
         /* Main */
         @Throws(IOException::class)
-        @JvmStatic
         fun main(args: Array<String>) {
             val instance: InternetEater
             try {
