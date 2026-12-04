@@ -56,7 +56,7 @@ class StringUtils {
             terminateSSL: Boolean
         ): String {
             // First check if it's already absolute
-            if (maybePartialUrl.lowercase(Locale.getDefault()).startsWith("http")) {
+            if (maybePartialUrl.lowercase().startsWith("http")) {
                 // It is. Now check terminateSSL.
                 if (maybePartialUrl.lowercase(Locale.getDefault())
                         .startsWith("https") && terminateSSL
@@ -64,6 +64,14 @@ class StringUtils {
                     return "http" + maybePartialUrl.substring(5) // yes
                 }
                 return maybePartialUrl // no, don't need to terminate ssl
+            } else if (maybePartialUrl.startsWith("//")) {
+                // Sometimes url starts with //
+                try {
+                    val protocol = URL(urlWithHost).protocol + ":"
+                    return protocol + maybePartialUrl
+                } catch (e: MalformedURLException) {
+                    throw RuntimeException(e)
+                }
             }
 
             // URL is definitely partial. If urlWithHost also has a path, remove it.
@@ -103,7 +111,7 @@ class StringUtils {
                 return true
             } else {
                 val origUri = URI(origUrl)
-                return link.host == origUri.host
+                return link.bareDomain() == origUri.bareDomain()
             }
         }
 
@@ -180,6 +188,20 @@ class StringUtils {
         /** Counts the number of occurrences of c in host.  */
         private fun count(host: String, c: Char): Long {
             return host.chars().filter(IntPredicate { ch: Int -> ch == c.code }).count()
+        }
+
+        /**
+         * Return the bare domain (i.e. host without subdomain). If invalid, just returns the whole host string.
+         * TODO: Test
+         */
+        fun URI.bareDomain(): String? {
+            if (this.host.indexOf('.') == this.host.lastIndexOf('.')) {
+                // If host has only zero or one '.', return host
+                return this.host
+            } else {
+                // If host has subdomain
+                return this.host.substringAfter('.')
+            }
         }
     }
 }
