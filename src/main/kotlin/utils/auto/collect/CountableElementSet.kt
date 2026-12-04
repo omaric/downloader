@@ -46,11 +46,15 @@ import java.util.Objects
  * could do better.
  *
  *
- * Again, what it comes down to is that this is a Set. I just don't like Sets so I could define
- * my own Set-like interface. Going up one parent to a Collection was perfect. There are very few
- * useless methods in Collection and it's Iterable. And since I wanted to reutilize Java Collection
- * code, AbstractCollection implemented most of those methods in a decent way. This way maximizes
- * interface reuse and code reuse while not adding all the stupid Set and Map methods I don't like.
+ * Again, what it comes down to is that this is a Set with List capabilities. I just don't like Sets,
+ * so I decided to define my own Set-like interface. And since I wanted to reutilize Java Collection
+ * code, AbstractCollection was the best compromise. I defined all the collection methods I liked, but
+ * I didn't have to implement Set and Map methods I don't like.
+ *
+ * Actually, I should've just extended a List for counting dupes stuff. I don't need to keep track of dupes
+ * for most things. The only time I actually count the total of items including dupes (getTotalSum()) I don't
+ * really need the dupes. If I find out I do, then I could just use the new extended List type and create a
+ * method removeDupes() to convert it to a simple Set.
  */
 open class CountableElementSet<E> : AbstractCollection<E?> {
     private val delegate = HashMap<E?, Int?>()
