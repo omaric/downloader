@@ -13,9 +13,16 @@ class PageOLinks(links: MutableList<URI>) {
     // see if majority of them are images or paths
     private val isMostlyImages: Boolean = set.areMostlyImages()
 
+    private val hasMultipleImages: Boolean = set.hasMultipleImages()
+
     /** Returns true if links are mostly images. Set upon initialization and never updated.  */
     fun areMostlyImages(): Boolean {
         return isMostlyImages
+    }
+
+    /**  Has over the minimum num images. */
+    fun hasMultipleImages(): Boolean {
+        return hasMultipleImages
     }
 
     fun removeNonImages() {

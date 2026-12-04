@@ -9,18 +9,27 @@ import java.net.URI
  */
 class CountablePathSet(links: MutableList<URI>) : CountableElementSet<URI>(links) {
     /**
-     * Path is either going to be images or HTML pages. We could cache this, but we don't use it
-     * often.
+     * Path is either going to be images or HTML pages.
      */
+    var numImages: Int? = null
+
+    /** Returns true if mostly images. Counts images for the first time. */
     fun areMostlyImages(): Boolean {
-        var numImages = 0
+        require(numImages == null)
+        var localNumImages = 0
         for (link in this) {
             if (StringUtils.isImage(link!!)) {
-                numImages += this.getOccurrences(link)
+                localNumImages += this.getOccurrences(link)
             }
         }
-        val totalLinks: Int = this.getTotalSum()
-        return numImages >= (totalLinks / 2)
+        val totalLinks: Int = this.getTotalSum() // TODO: Try just using size.
+        numImages = localNumImages
+        return numImages!! >= (totalLinks / 2)
+    }
+
+    fun hasMultipleImages(): Boolean {
+        require(numImages != null)
+        return numImages!! >= MINIMUM_IMAGES
     }
 
     fun getAverageDepth(): Int {
@@ -44,5 +53,9 @@ class CountablePathSet(links: MutableList<URI>) : CountableElementSet<URI>(links
 
     fun foreach(): Any? {
         return null
+    }
+
+    companion object {
+        private const val MINIMUM_IMAGES = 10
     }
 }
