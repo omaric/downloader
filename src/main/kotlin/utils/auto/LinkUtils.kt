@@ -1,11 +1,14 @@
 package utils.auto
 
+import com.google.common.flogger.FluentLogger
 import utils.StringUtils
 import java.net.URI
 import java.net.URISyntaxException
 
 /** Utils for comparing and finding URLs  */
 object LinkUtils {
+    private const val MINIMUM_SIZE = 10
+    private val log: FluentLogger = FluentLogger.forEnclosingClass()
     /**
      * Takes a list of URLs and sees if the vast majority are direct images vs paths to pages.
      * Remove paths that don't have the same depth. Returns empty page if no links.
@@ -13,17 +16,22 @@ object LinkUtils {
     fun collapseOnSamePath(links: MutableList<URI>): PageOLinks {
         val linkPage = PageOLinks(links)
 
-        // remove bad path types
-        if (linkPage.areMostlyImages()) {
+        // First see if there are enough to make an assessment
+        if (linkPage.size() < MINIMUM_SIZE) {
+            if (linkPage.size() == 0) {
+                return PageOLinks.EMPTY
+            }
+            return linkPage
+        }
+
+        if (linkPage.hasMultipleImages()) {
+            // If we have multiple (more than the minimum) images then save only the images
             linkPage.removeNonImages()
         } else {
             linkPage.removeImages()
         }
 
-        // remove bad path depths
-        if (linkPage.size() == 0) {
-            return PageOLinks.EMPTY
-        }
+        // Now that we're all images or all paths, remove bad path depths
         linkPage.collapseDepth()
 
         return linkPage
@@ -39,7 +47,12 @@ object LinkUtils {
     fun findOnSameServer(origUrl: String, links: List<String>): MutableList<URI> {
         val sameServerLinks: MutableList<URI> = ArrayList(links.size)
         for (link in links) {
-            val uri = URI(link)
+            val uri = try {
+                URI(link)
+            } catch (_: URISyntaxException) {
+                log.atInfo().log("Invalid URI: %s", link)
+                continue
+            }
             if (StringUtils.isSameServer(origUrl, uri) && !StringUtils.isSamePage(uri)) {
                 sameServerLinks.add(uri)
             }
