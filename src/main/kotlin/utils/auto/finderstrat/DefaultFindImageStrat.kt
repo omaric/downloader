@@ -8,8 +8,10 @@ import utils.auto.PageOLinks
 import utils.auto.Solution
 import utils.auto.finderstrat.NoImages.Companion.NO_IMAGES
 import java.io.IOException
+import java.net.URI
 import java.net.URISyntaxException
 
+/** Returns either a list of images or a list of paths. If paths, each path should lead to an image. */
 class DefaultFindImageStrat(private val images: MutableList<String>) :
     Solution.FindImageStrategy {
 
@@ -34,12 +36,11 @@ class DefaultFindImageStrat(private val images: MutableList<String>) :
                 }
             }
             // Absolutify
-            thumbLinks = utils.StringUtils.absolutify(thumbLinks, origUrl)
+            val absLinks = utils.StringUtils.absolutify(thumbLinks, origUrl)
             // Remove ones from other servers
-            var thumbUris: MutableList<java.net.URI> =
-                LinkUtils.findOnSameServer(origUrl, thumbLinks)
+            var thumbUris: MutableList<URI> = LinkUtils.findOnSameServer(origUrl, absLinks)
             if (thumbUris.isEmpty()) {
-                thumbUris = LinkUtils.findOnSameDomain(origUrl, thumbLinks)
+                thumbUris = LinkUtils.findOnSameDomain(origUrl, absLinks)
             }
             // Make sure all same path type and depth
             val pageOLinks: PageOLinks = LinkUtils.collapseOnSamePath(thumbUris)
@@ -48,6 +49,7 @@ class DefaultFindImageStrat(private val images: MutableList<String>) :
             }
 
             // Make sure at least 5 getLinks
+            // TODO: TIE THIS TO MIN GALLERY SIZE IN COUNTABLE PATH SET
             if (pageOLinks.size() < 5) {
                 log.atWarning()
                     .log(java.lang.String.format("Not many images (%d).", pageOLinks.size()))

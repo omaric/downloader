@@ -7,6 +7,7 @@ import utils.auto.LinkUtils
 import utils.auto.PageOLinks
 import utils.auto.Solution
 import utils.auto.dlstrat.getImagesOnPage
+import utils.auto.finderstrat.NoImages.Companion.NO_IMAGES
 import java.io.IOException
 import java.net.URI
 import java.net.URISyntaxException
@@ -24,7 +25,6 @@ class NonThumbStrat(private val images: MutableList<String>) : Solution.FindImag
         @Throws(IOException::class, URISyntaxException::class)
         fun findBigImages(origUrl: String): Solution.FindImageStrategy {
             // Get non-empty list of thumbs
-            var origUrl = origUrl
             var images: MutableList<String>
             ResourceOpener.getReaderForLink(origUrl).use { reader ->
                 log.atInfo().log("Finding large images...")
@@ -32,26 +32,26 @@ class NonThumbStrat(private val images: MutableList<String>) : Solution.FindImag
                 // TODO move these utils to one class?
                 images = getImagesOnPage(origUrl)
                 if (images.isEmpty()) {
-                    return NoImages.NO_IMAGES
+                    return NO_IMAGES
                 }
             }
             // Absolutify
-            images = StringUtils.absolutify(images, origUrl)
+            val absLinks = StringUtils.absolutify(images, origUrl)
             // Remove ones from other servers
-            // TODO working w file now, remove hardcoding
-            if (true) {
-                origUrl = "https://i.imgur.com"
+            var imgUris: MutableList<URI> = LinkUtils.findOnSameServer(origUrl, absLinks)
+            if (imgUris.isEmpty()) {
+                imgUris = LinkUtils.findOnSameDomain(origUrl, absLinks)
             }
-            var imgUris: MutableList<URI> = LinkUtils.findOnSameServer(origUrl, images)
-            imgUris = LinkUtils.discardLinksWithQueries(imgUris)
+            val noQueryUris = LinkUtils.discardLinksWithQueries(imgUris)
 
             // Make sure all same path type and depth
-            val pageOLinks: PageOLinks = LinkUtils.collapseOnSamePath(imgUris)
+            val pageOLinks: PageOLinks = LinkUtils.collapseOnSamePath(noQueryUris)
             if (pageOLinks.isEmpty()) {
-                return NoImages.NO_IMAGES
+                return NO_IMAGES
             }
 
             // Make sure at least 5 getLinks
+            // TODO: TIE THIS TO MIN GALLERY SIZE IN COUNTABLE PATH SET
             if (pageOLinks.size() < 5) {
                 log.atWarning()
                     .log(String.format("Not many images (%d).", pageOLinks.size()))
