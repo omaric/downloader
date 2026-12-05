@@ -148,7 +148,7 @@ class InternetEater private constructor(
 
     companion object {
         val log: FluentLogger = FluentLogger.forEnclosingClass()
-        // TODO These values are used everywhere in the package. Should move to own class.
+        // TODO Only used in downloader. Make it a flag in downloader and remove it from here.
         /** turns on single threaded downloading. Use -s.  */
         var singleThreaded: Boolean = false
             private set
