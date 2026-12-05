@@ -7,7 +7,7 @@ import utils.auto.dlstrat.BiggestImagePatternStrat.Companion.tryBiggestImagePatt
 import utils.auto.dlstrat.DirectImageStrat.Companion.tryDirectImageStrat
 import utils.auto.dlstrat.LongestUrlStrat.Companion.tryLongestUrlStrat
 import utils.auto.dlstrat.SecondImageStrat.Companion.getSecondImage
-import utils.auto.finderstrat.DefaultFindImageStrat.Companion.findAllThumbnailLinks
+import utils.auto.finderstrat.DefaultFindImageStrat
 import utils.auto.finderstrat.NoImages
 import utils.auto.nextpagestrat.ArrowNextPageStrat.Companion.tryArrowNextPageStrat
 import java.io.IOException
@@ -58,13 +58,13 @@ class AutomatedHandler(
 
     /**
      * Find all the thumbnail getLinks. Strategy is to find all thumbs that point to the same server,
-     * excluding self-redirects.
+     * excluding self-redirects. Right now, it only uses one strategy.
      *
      * @return a strategy, maybe null
      */
     @Throws(IOException::class, URISyntaxException::class)
     private fun findAllThumbnailLinks(): FindImageStrategy? {
-        val fis = findAllThumbnailLinks(origUrl)
+        val fis = DefaultFindImageStrat.findAllThumbnailLinks(origUrl)
         return if (fis == NoImages.NO_IMAGES) {
             null
         } else {
