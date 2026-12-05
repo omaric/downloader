@@ -22,7 +22,7 @@ class CountablePathSet(links: MutableList<URI>) : CountableElementSet<URI>(links
                 localNumImages += this.getOccurrences(link)
             }
         }
-        val totalLinks: Int = this.getTotalSum() // TODO: Try just using size.
+        val totalLinks: Int = this.size // Ignore dupes and just use size
         numImages = localNumImages
         return numImages!! >= (totalLinks / 2)
     }
