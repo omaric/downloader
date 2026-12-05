@@ -8,15 +8,18 @@ import utils.StringUtils
 import utils.auto.Solution
 import java.io.IOException
 import java.net.MalformedURLException
+import java.net.URI
 import java.net.URL
 import java.util.regex.Pattern
 
 /**
- * Use pattern to find biggest image instead of getting size every time. Faster than the other one, but may be buggy.
+ * Use key (i.e. "pattern") to find biggest image instead of getting size every time. Faster than
+ * the other one, but may be buggy.
  *
+ * This is the main DownloadStrategy expected to work if not using DirectImageStrat.
  */
 class BiggestImagePatternStrat private constructor(
-    private val pattern: Pattern,
+    private val key: Key,
     private val downloader: Downloader,
     private val origUrl: String,
 ) : Solution.DownloadStrategy {
@@ -24,7 +27,7 @@ class BiggestImagePatternStrat private constructor(
     @Throws(IOException::class)
     override fun downloadAll(thumbLinks: MutableList<String>) {
         for (page in thumbLinks) {
-            if (!downloadImageByPattern(page)) {
+            if (!downloadImageByKey(page)) {
                 // didn't work for all thumbLinks; exit
                 break
             }
@@ -32,17 +35,11 @@ class BiggestImagePatternStrat private constructor(
     }
 
     /**
-     * Download the image at the given link by comparing against pattern.
-     * Why didn't we like this idea? It should speed things up.
+     * Downloads the image at the given link by comparing against key.
      */
     @Throws(IOException::class)
-    private fun downloadImageByPattern(thumbLink: String): Boolean {
-        // Get all images on the page
-        // find biggest
-        // download it
-
+    private fun downloadImageByKey(thumbLink: String): Boolean {
         // if index download
-
         if (InternetEater.downloadIndexHtml) {
             downloader.getIt(thumbLink)
         }
@@ -51,14 +48,20 @@ class BiggestImagePatternStrat private constructor(
         val relImages = getImagesOnPage(thumbLink)
 
         val absImages = StringUtils.absolutify(relImages, origUrl)
+
+        // The first file to match the key wins. We could enhance this by looking for the
+        // biggest image, but that would be slower and we already know the pattern from our first
+        // try.
         for (image in absImages) {
-            if (pattern.matcher(image).find()) {
+            if (
+                key.pattern.matcher(image).find() && StringUtils.getDepth(URI(image)) == key.depth
+            ) {
                 downloader.getIt(image)
                 return true
             }
         }
 
-        // No images matched the pattern
+        // No images matched the key
         return false
     }
 
@@ -74,6 +77,9 @@ class BiggestImagePatternStrat private constructor(
             val EMPTY = ImageUriAndSize()
         }
     }
+
+    /** Signifier for the pattern. */
+    private class Key (val pattern: Pattern, val depth: Int)
 
     companion object {
         private val log: FluentLogger = FluentLogger.forEnclosingClass()
@@ -100,7 +106,7 @@ class BiggestImagePatternStrat private constructor(
 
             // get all images on page
             val relImages = getImagesOnPage(page)
-            // todo (nice) this should filter out redundant images, other servers, etc.
+            // TODO (nice to have): this could filter out redundant images, other servers, etc.
             val absImages = StringUtils.absolutify(relImages, origUrl)
 
             // Find largest image
@@ -115,12 +121,12 @@ class BiggestImagePatternStrat private constructor(
             // otherwise download
             downloader.getIt(biggestImage.uri)
             return biggestImage
-            // Maybe we could fall back on pattern if no max image could be found.
         }
 
         /**
-         * One way to get an image from a thumb link is to look for the biggest on the page and dl that.
-         * This will build a strat for you after trying it on one page. Returns null if it didn't work.
+         * One way to get an image from a thumb link is to look for the biggest on the page and
+         * dl that. This will build a strat for you after trying it on one page. Returns null if
+         * it didn't work.
          */
         @Throws(IOException::class)
         fun tryBiggestImagePatternStrat(
@@ -133,9 +139,9 @@ class BiggestImagePatternStrat private constructor(
                 return null
             }
 
-            // save the pattern
-            val biggestImagePattern: Pattern = figureOutPattern(biggestImage.uri!!)
-            return BiggestImagePatternStrat(biggestImagePattern, downloader, origUrl)
+            // save the key
+            val biggestImageKey: Key = formulateKey(biggestImage.uri!!)
+            return BiggestImagePatternStrat(biggestImageKey, downloader, origUrl)
         }
 
         /** Returns the size of the biggest image on the page, or -1 if there was no clear winner.  */
@@ -161,11 +167,8 @@ class BiggestImagePatternStrat private constructor(
             }
         }
 
-        /**
-         * TODO (nice) Right now we just grab host, but we should grab all paths and subpaths
-         * And return a list of patterns
-         * and compare with bad images on the page to see what's the best way to get pattern.  */
-        private fun figureOutPattern(uri: String): Pattern {
+        /** Return the host pattern as a regex. */
+        private fun formulatePattern(uri: String): Pattern {
             // we just want domain without subdomain
             var domain: String? = null
             try {
@@ -179,6 +182,13 @@ class BiggestImagePatternStrat private constructor(
             // TEST THIS
             return Pattern.compile(domain) // TEST THIS
             // NO
+        }
+
+        /** Get the key (pattern and path depth) for the image. */
+        private fun formulateKey(uri: String): Key {
+            val pattern = formulatePattern(uri)
+            val depth = StringUtils.getDepth(URI(uri))
+            return Key(pattern, depth)
         }
     }
 }

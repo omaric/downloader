@@ -151,11 +151,12 @@ class StringUtils {
         /**
          * Gets number of parts in a path after trimming starting and ending slashes.
          * Behavior for empty path is undefined (currently returns 1).
+         * TODO: Test. Move to HTMLUtils.
          */
         fun getDepth(uri: URI): Int {
             var path = uri.getPath()
             // Remove start and ending slashes. Should work even on empty string or slash-slash string.
-            if (path.startsWith("/")) {
+            while (path.startsWith("/")) {
                 path = path.substring(1)
             }
             if (path.endsWith("/")) {
