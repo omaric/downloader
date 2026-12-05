@@ -2,6 +2,7 @@ package utils.auto
 
 import java.io.IOException
 
+// TODO: Use URI instead of String for URLs.
 class Solution {
     var findImageStrategy: FindImageStrategy? = null
     var downloadStrategy: DownloadStrategy? = null
@@ -9,12 +10,13 @@ class Solution {
 
     /** A strategy to find the relevant thumbs and distinguish them from non-thumbs on the page.  */
     interface FindImageStrategy {
-        fun getImages(): MutableList<String>
+        /** Returns the list of the relevant thumbs. Never returns null.  */
+        fun getList(): MutableList<String>
     }
 
     /** A strategy to find and download the relevant image on a page linked from a thumb.  */
     interface DownloadStrategy {
-        /** Download the image at each of the given absolute thumbnail links, using this strategy.  */
+        /** Downloads the image at each of the given absolute thumbnail links, using this strat. */
         @Throws(IOException::class)
         fun downloadAll(thumbLinks: MutableList<String>)
     }

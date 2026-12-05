@@ -17,7 +17,7 @@ import java.net.URISyntaxException
  * links. i.e. Imgur stores image in full size, resizing using JS.
  */
 class NonThumbStrat(private val images: MutableList<String>) : Solution.FindImageStrategy {
-    override fun getImages(): MutableList<String> = images
+    override fun getList(): MutableList<String> = images
 
     companion object {
         val log: FluentLogger = FluentLogger.forEnclosingClass()

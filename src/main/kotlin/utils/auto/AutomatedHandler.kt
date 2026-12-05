@@ -31,26 +31,27 @@ class AutomatedHandler(
         // soln = findSolutionFromCache()
 
         // Get all the thumbnail links at this page
+        // Note that our thumbs might not be thumbs.
         // TODO (nice) find other pages (e.g. multiple pages of thumbs)
-        val imageStrat = findAllThumbnailLinks()
-        if (imageStrat == null) {
+        val thumbsStrat = findAllThumbnailLinks()
+        if (thumbsStrat == null) {
             logger.atInfo().log("Couldn't figure out how to find any images.")
             return
         }
-        val imageLinks = imageStrat.getImages()
-        logger.atInfo().log(String.format("Found %d thumbs.", imageLinks.size))
-        if (imageLinks.isEmpty()) {
+        val thumbLinks = thumbsStrat.getList()
+        logger.atInfo().log(String.format("Found %d thumbs.", thumbLinks.size))
+        if (thumbLinks.isEmpty()) {
             return
         }
         // Download one to see the best way to download
-        val firstImageLink = imageLinks.removeFirst()
-        val dl = findDownloadSolution(firstImageLink)
-        if (dl == null) {
-            logger.atInfo().log("Couldn't find how to download images.")
+        val firstThumbLink = thumbLinks.removeFirst()
+        val dlStrat = findDownloadSolution(firstThumbLink)
+        if (dlStrat == null) {
+            logger.atInfo().log("Couldn't find how to download images from list of thumbs.")
             return
         }
         // Now use that strategy for the rest of them
-        dl.downloadAll(imageLinks)
+        dlStrat.downloadAll(thumbLinks)
 
         // next page strat goes here
     }

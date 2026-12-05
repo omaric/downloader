@@ -11,11 +11,14 @@ import java.io.IOException
 import java.net.URI
 import java.net.URISyntaxException
 
-/** Returns either a list of images or a list of paths. If paths, each path should lead to an image. */
+/**
+ * Returns either a list of images or a list of paths. If paths, each path should lead to an
+ * image.
+ */
 class DefaultFindImageStrat(private val images: MutableList<String>) :
     Solution.FindImageStrategy {
 
-    override fun getImages(): MutableList<String> {
+    override fun getList(): MutableList<String> {
         return images
     }
 
