@@ -79,7 +79,7 @@ class Downloader(
     }
 
     /** Temporary method to get an index downloader, if enabled.  */
-    fun getIndex(urlString: String) {
+    fun getIndexIfEnabled(urlString: String) {
         if (downloadIndexHtml) {
             val temp = newIndexDownloader(isSingleThreaded)
             temp.getIt(urlString)

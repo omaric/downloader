@@ -128,10 +128,8 @@ class InternetEater private constructor(
      */
     @Throws(Exception::class)
     fun grab() {
-        if (downloadIndexHtml) {
-            // download first page for debugging
-            downloader.getIndex(urlString)
-        }
+        // Download the first page for debugging if index downloads are enabled.
+        downloader.getIndexIfEnabled(urlString)
 
         if (pageType == PageType.RABBIT_HOLE) {
             rabbitHoleHandler!!.handle()

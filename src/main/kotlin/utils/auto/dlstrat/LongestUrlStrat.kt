@@ -53,9 +53,7 @@ class LongestUrlStrat private constructor(
         // match image by being greater than min length
         // download it
 
-        if (InternetEater.downloadIndexHtml) {
-            downloader.getIndex(thumbLink)
-        }
+        downloader.getIndexIfEnabled(thumbLink)
 
         // get all images on page
         val relImages = getImagesOnPage(thumbLink)
@@ -93,9 +91,7 @@ class LongestUrlStrat private constructor(
             page: String,
         ): LongestUrlStrat? {
             log.atInfo().log("Looking through page...")
-            if (InternetEater.downloadIndexHtml) {
-                downloader.getIndex(page)
-            }
+            downloader.getIndexIfEnabled(page)
 
             // get all images on page
             val relImages = getImagesOnPage(page)

@@ -62,10 +62,7 @@ class BiggestImageStrat private constructor(
             if (verboseLog) {
                 log.atInfo().log("Looking through page...")
             }
-            // if index download
-            if (InternetEater.downloadIndexHtml) {
-                downloader.getIndex(page)
-            }
+            downloader.getIndexIfEnabled(page)
 
             // get all images on page
             val relImages = getImagesOnPage(page)

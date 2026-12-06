@@ -41,10 +41,7 @@ class BiggestImagePatternStrat private constructor(
      */
     @Throws(IOException::class)
     private fun downloadImageByKey(thumbLink: String): Boolean {
-        // if index download
-        if (InternetEater.downloadIndexHtml) {
-            downloader.getIndex(thumbLink)
-        }
+        downloader.getIndexIfEnabled(thumbLink)
 
         // get all images on page
         val relImages = getImagesOnPage(thumbLink)
@@ -101,10 +98,7 @@ class BiggestImagePatternStrat private constructor(
             if (verboseLog) {
                 log.atInfo().log("Looking through page...")
             }
-            // if index download
-            if (InternetEater.downloadIndexHtml) {
-                downloader.getIndex(page)
-            }
+            downloader.getIndexIfEnabled(page)
 
             // get all images on page
             val relImages = getImagesOnPage(page)
