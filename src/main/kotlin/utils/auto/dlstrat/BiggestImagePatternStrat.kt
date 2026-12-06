@@ -7,7 +7,7 @@ import utils.ResourceOpener
 import utils.absolutify
 import utils.auto.Solution
 import utils.getDepth
-import utils.getDomain
+import utils.getDomainFromHost
 import java.io.IOException
 import java.net.MalformedURLException
 import java.net.URI
@@ -175,7 +175,7 @@ class BiggestImagePatternStrat private constructor(
             var domain: String? = null
             try {
                 val host = URL(uri).host
-                domain = getDomain(host!!)
+                domain = host!!.getDomainFromHost()
             } catch (e: MalformedURLException) {
                 e.printStackTrace()
                 throw RuntimeException("nope!")

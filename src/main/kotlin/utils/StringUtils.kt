@@ -94,8 +94,8 @@ fun isSameDomain(origUrl: String, link: URI): Boolean {
     val host = link.host ?: return true
 
     try {
-        val domain = getDomain(host)
-        val origDomain = getDomain(URI(origUrl).host)
+        val domain = host.getDomainFromHost()
+        val origDomain = URI(origUrl).host.getDomainFromHost()
         return origDomain == domain
     } catch (mue: MalformedURLException) {
         throw URISyntaxException(host + " or " + origUrl, mue.toString())
@@ -132,16 +132,16 @@ fun getDepth(uri: URI): Int {
  * Gets the domain, which includes the TLD and the SLD. Argument must only include a valid host.
  */
 @Throws(MalformedURLException::class)
-fun getDomain(host: String): String {
-    val count = count(host, '.')
+fun String.getDomainFromHost(): String {
+    val count = count(this, '.')
     if (count == 1L) {
-        return host
+        return this
     } else if (count > 1) {
-        val ultimate = host.lastIndexOf('.')
-        val penultimate = host.substring(0, ultimate).lastIndexOf('.')
-        return host.substring(penultimate + 1)
+        val ultimate = this.lastIndexOf('.')
+        val penultimate = this.substring(0, ultimate).lastIndexOf('.')
+        return this.substring(penultimate + 1)
     }
-    throw MalformedURLException(host)
+    throw MalformedURLException(this)
 }
 
 /** Counts the number of occurrences of [c] in [host]. */
