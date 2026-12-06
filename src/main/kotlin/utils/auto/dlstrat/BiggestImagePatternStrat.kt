@@ -6,7 +6,7 @@ import main.InternetEater
 import utils.ResourceOpener
 import utils.auto.absolutify
 import utils.auto.Solution
-import utils.getDepth
+import utils.auto.getDepth
 import utils.auto.getDomainFromHost
 import java.io.IOException
 import java.net.MalformedURLException
