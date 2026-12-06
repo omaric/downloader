@@ -28,7 +28,7 @@ class PageOLinks(links: MutableList<URI>) {
     fun removeNonImages() {
         val toRemove: MutableSet<URI?> = HashSet()
         for (uri in set) {
-            if (uri != null && !isImage(uri)) {
+            if (uri != null && !uri.isImage()) {
                 toRemove.add(uri)
             }
         }
@@ -39,7 +39,7 @@ class PageOLinks(links: MutableList<URI>) {
     fun removeImages() {
         val toRemove: MutableSet<URI?> = HashSet()
         for (uri in set) {
-            if (uri != null && isImage(uri)) {
+            if (uri != null && uri.isImage()) {
                 toRemove.add(uri)
             }
         }

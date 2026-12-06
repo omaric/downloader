@@ -18,8 +18,8 @@ fun getLastNumberInString(str: String): String {
 }
 
 /** Checks whether a URI has an image extension. */
-fun isImage(uri: URI): Boolean {
-    val path = uri.path.lowercase(Locale.getDefault())
+fun URI.isImage(): Boolean {
+    val path = this.path.lowercase(Locale.getDefault())
     return path.endsWith(".png") || path.endsWith(".jpeg") || path.endsWith(".jpg") ||
         path.endsWith(".gif") || path.endsWith(".webp")
 }

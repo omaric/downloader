@@ -1,6 +1,6 @@
 package utils.auto.collect
 
-import utils.getDepth
+import utils.auto.getDepth
 import utils.isImage
 import java.net.URI
 
@@ -19,7 +19,7 @@ class CountablePathSet(links: MutableList<URI>) : CountableElementSet<URI>(links
         require(numImages == null)
         var localNumImages = 0
         for (link in this) {
-            if (isImage(link!!)) {
+            if (link!!.isImage()) {
                 localNumImages += this.getOccurrences(link)
             }
         }
