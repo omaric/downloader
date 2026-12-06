@@ -128,7 +128,7 @@ class Downloader(
         require(!link.isNullOrEmpty())
         try {
             ResourceOpener.getConnection(link)
-                .use { connection -> return actuallyDownload(connection) }
+                .use { connection -> return download(connection) }
         } catch (ioe: IOException) {
             log.atSevere().withCause(ioe).log()
             return ErrValue.IO_ERROR
@@ -136,7 +136,7 @@ class Downloader(
     }
 
     /** Get one thing. This method could still be broken up further.   */
-    private fun actuallyDownload(connection: InternetResource): ErrValue {
+    private fun download(connection: InternetResource): ErrValue {
         val url: String = connection.url
 
         // This could prevent double downloads if you replace false with a flag. Right now we usually
