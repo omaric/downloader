@@ -65,7 +65,7 @@ class RabbitHoleHandler {
     @Throws(IOException::class)
     fun handle() {
         handle(commandQueue, initialPage)
-        downloader.waitForThreadsToDie()
+        downloader.waitForJobsToDie()
     }
 
     /** A bundle of vars to pass from handle to the subhandlers.  */
@@ -256,7 +256,7 @@ class RabbitHoleHandler {
         }
         println("Pages: Found next page link.")
         if (InternetEater.downloadIndexHtml) { //debugging mode
-            downloader.getItSingleThread(nextPage)
+            downloader.getIt(nextPage)
         }
         val absNextPage = absolutify(nextPage, pkg.thisPage!!)
 

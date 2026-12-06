@@ -26,7 +26,7 @@ Options must appear before the URL and page-type arguments.
 |---|---|---|
 | `-n` | `--dry-run` | Do not download image files or the index page. |
 | `-d` | `--download-index` | Download index pages for debugging. |
-| `-s` | `--single-threaded` | Download using a single thread. |
+| `-s` | `--single-threaded` | Download items consecutively using a single thread. |
 | `-t` | `--terminate-ssl` | Convert HTTPS URLs to HTTP. |
 | `-c` | `--reject-invalid-certs` | Enable TLS certificate validation (default: accepts all certificates). |
 Options may be combined:

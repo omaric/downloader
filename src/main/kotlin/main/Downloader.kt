@@ -1,9 +1,11 @@
 package main
-/*
- Downloads whatever.
- If no name is given, "index.html" is assumed.
- */
 import com.google.common.flogger.FluentLogger
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import utils.DownloaderPrinter
 import utils.InternetResource
 import utils.RandomString
@@ -17,36 +19,31 @@ import java.io.InputStream
 import java.io.InputStreamReader
 import java.net.MalformedURLException
 import java.net.URL
-import java.util.*
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
+import java.util.Hashtable
 import javax.net.ssl.SSLHandshakeException
-
 
 /**
  * Thread-safe class for downloading things. After downloading, callers should wait for threads to
- * die, or the program will hang.
- * Consider writing more tests.
- * Downloads HTTPS without verifying certificates.
- * numThreads is ignored if SINGLE_THREADED is on. SINGLE_THREADED is set by InternetEater.
+ * die, or the program will quit prematurely.
+ * TODO Test
+ * TODO: Pass in single-threaded as a parameter instead of using a static variable.
+ *
  */
-class Downloader private constructor(overwriteFiles: OverwriteFiles, var numThreads: Int) {
+class Downloader private constructor(private val overwriteFiles: OverwriteFiles, unused: Int = -1) {
 
     enum class ErrValue {
-        OK, BAD_URL,
+        OK,
+        BAD_URL,
 
-        /** The file exists and we can't overwrite it.  */
+        /** The file already exists and we can't overwrite it.  */
         FILENAME_EXISTS,
-        SIZE_INCORRECT,
         INPUT_ERROR,
         IO_ERROR,
         FILENAME_NEEDS_RENAMING,  // internal only
-        ALREADY_DOWNLOADED,
         SSL_ISSUE;
 
         /**
-         * Shortcut for this.equals(OK);
+         * Shortcut for !this.equals(OK);
          */
         val isNotOk: Boolean
             get() = this != OK
@@ -67,40 +64,17 @@ class Downloader private constructor(overwriteFiles: OverwriteFiles, var numThre
         RANDOMIZE_FILENAME
     }
 
-    private val overwriteFiles: OverwriteFiles
-    // TODO: Use coroutines
-    private var threadPool: ExecutorService
+    private val runningJobs = mutableListOf<Job>()
 
     /** Create a Downloader with the default number of threads. Always set to OVERWRITE when saving an index file.  */
     constructor(overwriteFiles: OverwriteFiles) : this(overwriteFiles, -1)
 
-    /** ignores numThreads if SINGLE_THREADED is on  */
-    init {
-        if (SINGLE_THREADED) {
-            numThreads = 1
-        } else if (numThreads == -1) {
-            numThreads = DEFAULT_THREAD_NUM
-        }
-        this.overwriteFiles = overwriteFiles
-        threadPool = Executors.newFixedThreadPool(numThreads)
-    }
-
-    /** Safe, idempotent way to wait for threads to die.  */
-    fun waitForThreadsToDie() {
-        if (threadPool.isShutdown) {
-            return
-        }
-        // Tell threads to execute/finish if they haven't started already.
-        threadPool.shutdown()
-        try {
-            // Wait a month for the jobs to finish
-            // it's unlikely we'll wait the full time, either because it will get shut nicely after
-            // a few minutes or because nobody wants to wait a month and we'll kill it, so there's
-            // no point of examining result of await termination
-            threadPool.awaitTermination(2000000L, TimeUnit.SECONDS)
-        } catch (_: InterruptedException) {
-            threadPool.shutdownNow() // Force kill
-            println("Sigterm sent.")
+    /** Safe, idempotent way to wait for all coroutines to die.  */
+    fun waitForJobsToDie() {
+        // Previously, we used a timeout to wait for jobs to finish. That seems unnecessary.
+        // This is simpler (though it can block indefinitely).
+        runBlocking {
+            runningJobs.joinAll()
         }
     }
 
@@ -114,40 +88,40 @@ class Downloader private constructor(overwriteFiles: OverwriteFiles, var numThre
     }
 
     /**
-     * Create a thread to download the item and add it to the queue.  Queue can only run N items at
-     * once. Call [.waitForThreadsToDie] after you are done downloading.
+     * Creates a coroutine to download the item and add it to the queue. Call [waitForJobsToDie]
+     * after you create all your coroutines to wait for them to finish. This is the main entry point
+     * for downloading.
      */
     fun getIt(address: String?) {
-        // TODO: Pass in single-threaded as a parameter instead of using a static variable.
         if (InternetEater.singleThreaded) {
-            getItSingleThread(address)
+            // Block until done. This is useful for debugging.
+            runBlocking {
+                downloadWithContext(address)
+            }
             return
         }
-        val t = createDownloadThread(address)
-        threadPool.execute(t)
+
+        val job: Job = runBlocking {
+            launch { downloadWithContext(address) }
+        }
+        runningJobs.add(job)
     }
 
-    /** Download the thing at this link  */
-    private fun createDownloadThread(link: String?): Thread {
-        val runner = Runnable {
-            val err: ErrValue = getItSingleThread(link)
-            if (err.isNotOk) {
-                val name = " for " + getName(link, "")
-                println("Error " + err.name + name)
-            }
-        }
-        return Thread(runner, "DownloadThread" + Random().nextInt(10000))
+    /** Download the thing at this link.  */
+    // TODO (now) make private!!
+    suspend fun downloadWithContext(link: String?) = withContext(Dispatchers.IO) {
+         goToLinkAndDownload(link)
     }
 
     /**
-     * Download the thing at address. Address must be valid. May ask for console input
+     * Opens link and downloads the thing. Address must be valid. May ask for console input
      * when overwriting file.
      */
-    fun getItSingleThread(address: String?): ErrValue {
-        require(!address.isNullOrEmpty())
+    private fun goToLinkAndDownload(link: String?): ErrValue {
+        require(!link.isNullOrEmpty())
         try {
-            ResourceOpener.getConnection(address)
-                .use { connection -> return getItSingleThread(connection) }
+            ResourceOpener.getConnection(link)
+                .use { connection -> return actuallyDownload(connection) }
         } catch (ioe: IOException) {
             log.atSevere().withCause(ioe).log()
             return ErrValue.IO_ERROR
@@ -155,7 +129,7 @@ class Downloader private constructor(overwriteFiles: OverwriteFiles, var numThre
     }
 
     /** Get one thing. This method could still be broken up further.   */
-    private fun getItSingleThread(connection: InternetResource): ErrValue {
+    private fun actuallyDownload(connection: InternetResource): ErrValue {
         val url: String = connection.url
 
         // This could prevent double downloads if you replace false with a flag. Right now we usually
@@ -264,7 +238,6 @@ class Downloader private constructor(overwriteFiles: OverwriteFiles, var numThre
 
     companion object {
         private val log = FluentLogger.forEnclosingClass()
-        private const val DEFAULT_THREAD_NUM = 60
         private const val FOLDER: String = "downloads"
         private const val BYTES_SIZE = 1024 * 500 // Currently 500 KiB
         // This is around the fastest found given that a bigger buffer is generally better,
@@ -284,7 +257,7 @@ class Downloader private constructor(overwriteFiles: OverwriteFiles, var numThre
             require(args.isNotEmpty()) { "Needs something to download!" }
             // Single threaded when we enter from this class.
             val downloader = Downloader(OverwriteFiles.ASK)
-            val err: ErrValue = downloader.getItSingleThread(args[0])
+            val err: ErrValue = downloader.goToLinkAndDownload(args[0])
             if (err == ErrValue.BAD_URL) {
                 println("\nError: Bad URL")
             }

@@ -1,6 +1,7 @@
 package main
 
 import com.google.common.flogger.FluentLogger
+import kotlinx.coroutines.runBlocking
 import utils.auto.AutomatedHandler
 import utils.rabbit.RabbitHoleHandler
 import java.io.IOException
@@ -132,7 +133,8 @@ class InternetEater private constructor(
     fun grab() {
         if (downloadIndexHtml) {
             // download first page for debugging
-            downloader.getItSingleThread(urlString)
+            // TODO: Use the proper public method for this!!
+            runBlocking { downloader.downloadWithContext(urlString) }
         }
 
         if (pageType == PageType.RABBIT_HOLE) {
@@ -201,7 +203,7 @@ class InternetEater private constructor(
                 return
             }
 
-            instance.downloader.waitForThreadsToDie()
+            instance.downloader.waitForJobsToDie()
             println("\nDone.")
         }
 
