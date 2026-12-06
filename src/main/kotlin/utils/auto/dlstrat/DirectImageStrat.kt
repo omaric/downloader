@@ -2,7 +2,7 @@ package utils.auto.dlstrat
 
 import com.google.common.flogger.FluentLogger
 import main.Downloader
-import utils.absolutify
+import utils.auto.absolutify
 import utils.auto.Solution
 import utils.isImage
 import java.io.IOException

@@ -3,7 +3,7 @@ package utils.auto.dlstrat
 import com.google.common.flogger.FluentLogger
 import main.Downloader
 import main.InternetEater
-import utils.absolutify
+import utils.auto.absolutify
 import utils.auto.Solution
 import java.io.IOException
 

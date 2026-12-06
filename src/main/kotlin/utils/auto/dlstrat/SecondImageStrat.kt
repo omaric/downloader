@@ -5,7 +5,7 @@ import main.Downloader
 import main.InternetEater
 import utils.HtmlUtils
 import utils.ResourceOpener
-import utils.absolutify
+import utils.auto.absolutify
 import utils.auto.Solution
 import java.io.IOException
 

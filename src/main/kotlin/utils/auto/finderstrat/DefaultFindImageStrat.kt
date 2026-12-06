@@ -3,7 +3,7 @@ package utils.auto.finderstrat
 import com.google.common.flogger.FluentLogger
 import utils.ImageFinderUtils
 import utils.ResourceOpener
-import utils.absolutify
+import utils.auto.absolutify
 import utils.auto.LinkUtils
 import utils.auto.PageOLinks
 import utils.auto.Solution

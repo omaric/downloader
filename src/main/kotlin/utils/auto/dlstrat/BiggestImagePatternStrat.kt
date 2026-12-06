@@ -4,10 +4,10 @@ import com.google.common.flogger.FluentLogger
 import main.Downloader
 import main.InternetEater
 import utils.ResourceOpener
-import utils.absolutify
+import utils.auto.absolutify
 import utils.auto.Solution
 import utils.getDepth
-import utils.getDomainFromHost
+import utils.auto.getDomainFromHost
 import java.io.IOException
 import java.net.MalformedURLException
 import java.net.URI

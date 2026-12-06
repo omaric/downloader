@@ -4,7 +4,7 @@ import main.Downloader
 import main.InternetEater
 import utils.HtmlReader
 import utils.ResourceOpener.getReaderForLink
-import utils.absolutify
+import utils.auto.absolutify
 import java.io.IOException
 import java.util.LinkedList
 import java.util.Queue
