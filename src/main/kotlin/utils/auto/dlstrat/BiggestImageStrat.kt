@@ -64,7 +64,7 @@ class BiggestImageStrat private constructor(
             }
             // if index download
             if (InternetEater.downloadIndexHtml) {
-                downloader.getIt(page)
+                downloader.getIndex(page)
             }
 
             // get all images on page

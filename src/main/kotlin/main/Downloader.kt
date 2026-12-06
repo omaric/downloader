@@ -77,6 +77,12 @@ class Downloader(
         }
     }
 
+    /** Temporary method to get an index downloader.  */
+    fun getIndex(urlString: String) {
+        val temp = newIndexDownloader(urlString, isSingleThreaded)
+        temp.getIt(urlString)
+    }
+
     /**
      * Download a bunch of getLinks at the same time.
      */
@@ -248,12 +254,11 @@ class Downloader(
 
 
         /**
-         * Creates a Downloader just for downloading indices. Always overwrites.
+         * Creates a new Downloader just for downloading indices. Always overwrites.
          * TODO: Use singleton object!!
          */
-        fun newIndexDownloader(): Downloader {
-            return Downloader(OverwriteFiles.OVERWRITE)
-        }
+        private fun newIndexDownloader(urlString: String, isSingleThreaded: Boolean) =
+            Downloader(OverwriteFiles.OVERWRITE, isSingleThreaded)
 
         fun oldMain(args: Array<String>) {
             require(args.isNotEmpty()) { "Needs something to download!" }

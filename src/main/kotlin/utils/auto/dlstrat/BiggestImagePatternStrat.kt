@@ -43,7 +43,7 @@ class BiggestImagePatternStrat private constructor(
     private fun downloadImageByKey(thumbLink: String): Boolean {
         // if index download
         if (InternetEater.downloadIndexHtml) {
-            downloader.getIt(thumbLink)
+            downloader.getIndex(thumbLink)
         }
 
         // get all images on page
@@ -103,7 +103,7 @@ class BiggestImagePatternStrat private constructor(
             }
             // if index download
             if (InternetEater.downloadIndexHtml) {
-                downloader.getIt(page)
+                downloader.getIndex(page)
             }
 
             // get all images on page

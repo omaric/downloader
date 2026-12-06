@@ -157,7 +157,7 @@ class RabbitHoleHandler {
         for (link in links) {
             val absLink = absolutify(link, pkg.thisPage!!)
             if (InternetEater.downloadIndexHtml) {
-                downloader.getIt(absLink)
+                downloader.getIndex(absLink)
             }
             // Do next command at the new page
             handle(pkg.nextCommands, absLink)
@@ -176,7 +176,7 @@ class RabbitHoleHandler {
         for (link in links) {
             val absLink = absolutify(link, pkg.thisPage!!)
             if (InternetEater.downloadIndexHtml) { //debugging mode
-                downloader.getIt(absLink)
+                downloader.getIndex(absLink)
             }
             handle(pkg.nextCommands, absLink)
         }
@@ -256,7 +256,7 @@ class RabbitHoleHandler {
         }
         println("Pages: Found next page link.")
         if (InternetEater.downloadIndexHtml) { //debugging mode
-            downloader.getIt(nextPage)
+            downloader.getIndex(nextPage)
         }
         val absNextPage = absolutify(nextPage, pkg.thisPage!!)
 

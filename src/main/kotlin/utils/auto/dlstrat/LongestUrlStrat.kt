@@ -54,7 +54,7 @@ class LongestUrlStrat private constructor(
         // download it
 
         if (InternetEater.downloadIndexHtml) {
-            downloader.getIt(thumbLink)
+            downloader.getIndex(thumbLink)
         }
 
         // get all images on page
@@ -94,7 +94,7 @@ class LongestUrlStrat private constructor(
         ): LongestUrlStrat? {
             log.atInfo().log("Looking through page...")
             if (InternetEater.downloadIndexHtml) {
-                downloader.getIt(page)
+                downloader.getIndex(page)
             }
 
             // get all images on page

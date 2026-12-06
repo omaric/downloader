@@ -31,7 +31,7 @@ class SecondImageStrat private constructor(private val downloader: Downloader, p
         ): SecondImageStrat? {
             log.atInfo().log("Looking through page...")
             if (InternetEater.downloadIndexHtml) {
-                downloader.getIt(page)
+                downloader.getIndex(page)
             }
 
             val tag: String
