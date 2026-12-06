@@ -7,10 +7,13 @@ import java.net.URI
 import java.net.URISyntaxException
 import java.net.URL
 import java.util.Locale
-import java.util.function.IntPredicate
 
-/** Utils for comparing and finding URLs  */
-private const val MINIMUM_SIZE = 10
+/* Utils for comparing and finding URLs.  */
+
+/** Minimum number of links to make decisions on. */
+private const val MININUM_NUM_LINKS = 10
+
+/** Logger for this file. */
 private val log: FluentLogger = FluentLogger.forEnclosingClass()
 
 /**
@@ -21,7 +24,7 @@ fun collapseOnSamePath(links: MutableList<URI>): PageOLinks {
     val linkPage = PageOLinks(links)
 
     // First see if there are enough to make an assessment
-    if (linkPage.size() < MINIMUM_SIZE) {
+    if (linkPage.size() < MININUM_NUM_LINKS) {
         if (linkPage.size() == 0) {
             return PageOLinks.EMPTY
         }
