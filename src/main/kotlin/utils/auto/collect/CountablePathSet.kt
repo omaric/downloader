@@ -25,6 +25,13 @@ class CountablePathSet(links: MutableList<URI>) : CountableElementSet<URI>(links
         }
         val totalLinks: Int = this.size // Ignore dupes and just use size
         numImages = localNumImages
+        // Handle case of 0-1 links
+        if (totalLinks == 0) {
+            return false
+        }
+        if (totalLinks == 1) {
+            return numImages == 1
+        }
         return numImages!! >= (totalLinks / 2)
     }
 
