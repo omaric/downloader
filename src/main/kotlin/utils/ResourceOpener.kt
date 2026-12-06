@@ -22,7 +22,7 @@ object ResourceOpener {
     private val client: OkHttpClient
         get() {
             val cookieJar: CookieJar = PersistentCookieStore()
-            return if (!InternetEater.acceptAllCerts) {
+            return if (InternetEater.rejectInvalidCerts) {
                 OkHttpClient().newBuilder().cookieJar(cookieJar).build()
             } else {
                 try {

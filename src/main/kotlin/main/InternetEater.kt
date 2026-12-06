@@ -166,8 +166,8 @@ class InternetEater private constructor(
         var dryRun: Boolean = false
             private set
 
-        // TODO Make this a flag
-        var acceptAllCerts = true
+        /** Reject invalid TLS certificates. Use -c; defaults to accepting all certificates. */
+        var rejectInvalidCerts: Boolean = false
             private set
 
         private fun createDownloader(): Downloader {
@@ -256,6 +256,12 @@ class InternetEater private constructor(
                     "-t", "--terminate-ssl" -> {
                         terminateSsl = true
                         options.add("Terminating SSL")
+                        continue
+                    }
+
+                    "-c", "--reject-invalid-certs" -> {
+                        rejectInvalidCerts = true
+                        options.add("Rejecting Invalid Certificates")
                         continue
                     }
 

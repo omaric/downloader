@@ -28,6 +28,7 @@ Options must appear before the URL and page-type arguments.
 | `-d` | `--download-index` | Download index pages for debugging. |
 | `-s` | `--single-threaded` | Download using a single thread. |
 | `-t` | `--terminate-ssl` | Convert HTTPS URLs to HTTP. |
+| `-c` | `--reject-invalid-certs` | Enable TLS certificate validation (default: accepts all certificates). |
 Options may be combined:
 ```text
 -n -t https://example.com/gallery 5
