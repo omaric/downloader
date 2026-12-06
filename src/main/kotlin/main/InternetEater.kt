@@ -168,7 +168,9 @@ class InternetEater private constructor(
             private set
 
         private fun createDownloader(): Downloader {
-            return Downloader(Downloader.OverwriteFiles.SKIP_FILE)
+            return Downloader(
+                Downloader.OverwriteFiles.SKIP_FILE, downloadIndexHtml, singleThreaded
+            )
         }
 
         /** Initialize cookie handling.  */

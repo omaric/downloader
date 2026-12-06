@@ -29,6 +29,7 @@ import javax.net.ssl.SSLHandshakeException
  */
 class Downloader(
     private val overwriteFiles: OverwriteFiles,
+    private val downloadIndexHtml: Boolean,
     private val isSingleThreaded: Boolean = false,
 ) {
 
@@ -77,10 +78,12 @@ class Downloader(
         }
     }
 
-    /** Temporary method to get an index downloader.  */
+    /** Temporary method to get an index downloader, if enabled.  */
     fun getIndex(urlString: String) {
-        val temp = newIndexDownloader(urlString, isSingleThreaded)
-        temp.getIt(urlString)
+        if (downloadIndexHtml) {
+            val temp = newIndexDownloader(isSingleThreaded)
+            temp.getIt(urlString)
+        }
     }
 
     /**
@@ -254,16 +257,17 @@ class Downloader(
 
 
         /**
-         * Creates a new Downloader just for downloading indices. Always overwrites.
+         * Creates a new Downloader just for downloading indices. Always overwrites. Make sure
+         * downloading indices is enabled before calling this method.
          * TODO: Use singleton object!!
          */
-        private fun newIndexDownloader(urlString: String, isSingleThreaded: Boolean) =
-            Downloader(OverwriteFiles.OVERWRITE, isSingleThreaded)
+        private fun newIndexDownloader(isSingleThreaded: Boolean) =
+            Downloader(OverwriteFiles.OVERWRITE, true, isSingleThreaded)
 
         fun oldMain(args: Array<String>) {
             require(args.isNotEmpty()) { "Needs something to download!" }
             // Single-threaded when we enter from this class.
-            val downloader = Downloader(OverwriteFiles.ASK)
+            val downloader = Downloader(OverwriteFiles.ASK, false)
             val err: ErrValue = downloader.goToLinkAndDownload(args[0])
             if (err == ErrValue.BAD_URL) {
                 println("\nError: Bad URL")
