@@ -2,13 +2,11 @@ package utils.auto
 
 import com.google.common.flogger.FluentLogger
 import main.InternetEater
-import utils.count
 import java.net.MalformedURLException
 import java.net.URI
 import java.net.URISyntaxException
 import java.net.URL
 import java.util.Locale
-import java.util.function.IntPredicate
 
 /** Utils for comparing and finding URLs  */
 object LinkUtils {
