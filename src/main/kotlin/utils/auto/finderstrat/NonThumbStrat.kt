@@ -2,12 +2,14 @@ package utils.auto.finderstrat
 
 import com.google.common.flogger.FluentLogger
 import utils.ResourceOpener
-import utils.auto.absolutify
-import utils.auto.LinkUtils
 import utils.auto.PageOLinks
 import utils.auto.Solution
+import utils.auto.absolutify
+import utils.auto.collapseOnSamePath
 import utils.auto.discardLinksWithQueries
 import utils.auto.dlstrat.getImagesOnPage
+import utils.auto.findOnSameDomain
+import utils.auto.findOnSameServer
 import utils.auto.finderstrat.NoImages.Companion.NO_IMAGES
 import java.io.IOException
 import java.net.URI
@@ -39,14 +41,14 @@ class NonThumbStrat(private val images: MutableList<String>) : Solution.FindImag
             // Absolutify
             val absLinks = absolutify(images, origUrl)
             // Remove ones from other servers
-            var imgUris: MutableList<URI> = LinkUtils.findOnSameServer(origUrl, absLinks)
+            var imgUris: MutableList<URI> = findOnSameServer(origUrl, absLinks)
             if (imgUris.isEmpty()) {
-                imgUris = LinkUtils.findOnSameDomain(origUrl, absLinks)
+                imgUris = findOnSameDomain(origUrl, absLinks)
             }
             val noQueryUris = discardLinksWithQueries(imgUris)
 
             // Make sure all same path type and depth
-            val pageOLinks: PageOLinks = LinkUtils.collapseOnSamePath(noQueryUris)
+            val pageOLinks: PageOLinks = collapseOnSamePath(noQueryUris)
             if (pageOLinks.isEmpty()) {
                 return NO_IMAGES
             }

@@ -3,10 +3,12 @@ package utils.auto.finderstrat
 import com.google.common.flogger.FluentLogger
 import utils.ImageFinderUtils
 import utils.ResourceOpener
-import utils.auto.absolutify
-import utils.auto.LinkUtils
 import utils.auto.PageOLinks
 import utils.auto.Solution
+import utils.auto.absolutify
+import utils.auto.collapseOnSamePath
+import utils.auto.findOnSameDomain
+import utils.auto.findOnSameServer
 import utils.auto.finderstrat.NoImages.Companion.NO_IMAGES
 import java.io.IOException
 import java.net.URI
@@ -42,12 +44,12 @@ class DefaultFindImageStrat(private val images: MutableList<String>) :
             // Absolutify
             val absLinks = absolutify(thumbLinks, origUrl)
             // Remove ones from other servers
-            var thumbUris: MutableList<URI> = LinkUtils.findOnSameServer(origUrl, absLinks)
+            var thumbUris: MutableList<URI> = findOnSameServer(origUrl, absLinks)
             if (thumbUris.isEmpty()) {
-                thumbUris = LinkUtils.findOnSameDomain(origUrl, absLinks)
+                thumbUris = findOnSameDomain(origUrl, absLinks)
             }
             // Make sure all same path type and depth
-            val pageOLinks: PageOLinks = LinkUtils.collapseOnSamePath(thumbUris)
+            val pageOLinks: PageOLinks = collapseOnSamePath(thumbUris)
             if (pageOLinks.isEmpty()) {
                 return NO_IMAGES
             }
