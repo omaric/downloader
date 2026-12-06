@@ -3,7 +3,7 @@ package utils.auto.dlstrat
 import com.google.common.flogger.FluentLogger
 import main.Downloader
 import main.InternetEater
-import utils.StringUtils
+import utils.absolutify
 import utils.auto.Solution
 import java.io.IOException
 
@@ -60,7 +60,7 @@ class LongestUrlStrat private constructor(
         // get all images on page
         val relImages = getImagesOnPage(thumbLink)
 
-        val absImages: MutableList<String> = StringUtils.absolutify(relImages, origUrl)
+        val absImages: MutableList<String> = absolutify(relImages, origUrl)
         for (image in absImages) {
             if (image.length > minLen) {
                 downloader.getIt(image)
@@ -101,7 +101,7 @@ class LongestUrlStrat private constructor(
             val relImages = getImagesOnPage(page)
 
             // todo (nice) this should filter out redundant images, other servers, etc.
-            val absImages = StringUtils.absolutify(relImages, origUrl)
+            val absImages = absolutify(relImages, origUrl)
             val biggestImage = getLenOfBiggestUrl(absImages)
             if (biggestImage.uriLength == -1L) {
                 return null

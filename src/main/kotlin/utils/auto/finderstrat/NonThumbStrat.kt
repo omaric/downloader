@@ -2,7 +2,7 @@ package utils.auto.finderstrat
 
 import com.google.common.flogger.FluentLogger
 import utils.ResourceOpener
-import utils.StringUtils
+import utils.absolutify
 import utils.auto.LinkUtils
 import utils.auto.PageOLinks
 import utils.auto.Solution
@@ -36,7 +36,7 @@ class NonThumbStrat(private val images: MutableList<String>) : Solution.FindImag
                 }
             }
             // Absolutify
-            val absLinks = StringUtils.absolutify(images, origUrl)
+            val absLinks = absolutify(images, origUrl)
             // Remove ones from other servers
             var imgUris: MutableList<URI> = LinkUtils.findOnSameServer(origUrl, absLinks)
             if (imgUris.isEmpty()) {

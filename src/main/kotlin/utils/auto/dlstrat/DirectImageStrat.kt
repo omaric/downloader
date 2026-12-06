@@ -2,8 +2,9 @@ package utils.auto.dlstrat
 
 import com.google.common.flogger.FluentLogger
 import main.Downloader
-import utils.StringUtils
+import utils.absolutify
 import utils.auto.Solution
+import utils.isImage
 import java.io.IOException
 import java.net.URI
 
@@ -30,12 +31,12 @@ class DirectImageStrat private constructor(d: Downloader, private val origUrl: S
             page: String,
         ): DirectImageStrat? {
             log.atInfo().log("Checking page...")
-            if (!StringUtils.isImage(URI.create(page))) {
+            if (!isImage(URI.create(page))) {
                 return null
             }
 
             // Download it
-            val absImage: String = StringUtils.absolutify(page, origUrl!!)
+            val absImage: String = absolutify(page, origUrl!!)
             downloader.getIt(absImage)
 
             return DirectImageStrat(downloader, origUrl)

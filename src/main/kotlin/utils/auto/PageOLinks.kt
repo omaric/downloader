@@ -1,7 +1,8 @@
 package utils.auto
 
-import utils.StringUtils
 import utils.auto.collect.CountablePathSet
+import utils.getDepth
+import utils.isImage
 import java.net.URI
 
 /**
@@ -28,7 +29,7 @@ class PageOLinks(links: MutableList<URI>) {
     fun removeNonImages() {
         val toRemove: MutableSet<URI?> = HashSet()
         for (uri in set) {
-            if (uri != null && !StringUtils.isImage(uri)) {
+            if (uri != null && !isImage(uri)) {
                 toRemove.add(uri)
             }
         }
@@ -39,7 +40,7 @@ class PageOLinks(links: MutableList<URI>) {
     fun removeImages() {
         val toRemove: MutableSet<URI?> = HashSet()
         for (uri in set) {
-            if (uri != null && StringUtils.isImage(uri)) {
+            if (uri != null && isImage(uri)) {
                 toRemove.add(uri)
             }
         }
@@ -55,7 +56,7 @@ class PageOLinks(links: MutableList<URI>) {
         val averageDepth: Int = set.getAverageDepth()
         val toRemove: MutableSet<URI?> = HashSet()
         for (uri in set) {
-            if (uri != null && StringUtils.getDepth(uri) != averageDepth) {
+            if (uri != null && getDepth(uri) != averageDepth) {
                 toRemove.add(uri)
             }
         }

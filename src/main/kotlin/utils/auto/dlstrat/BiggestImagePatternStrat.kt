@@ -4,8 +4,10 @@ import com.google.common.flogger.FluentLogger
 import main.Downloader
 import main.InternetEater
 import utils.ResourceOpener
-import utils.StringUtils
+import utils.absolutify
 import utils.auto.Solution
+import utils.getDepth
+import utils.getDomain
 import java.io.IOException
 import java.net.MalformedURLException
 import java.net.URI
@@ -47,14 +49,14 @@ class BiggestImagePatternStrat private constructor(
         // get all images on page
         val relImages = getImagesOnPage(thumbLink)
 
-        val absImages = StringUtils.absolutify(relImages, origUrl)
+        val absImages = absolutify(relImages, origUrl)
 
         // The first file to match the key wins. We could enhance this by looking for the
         // biggest image, but that would be slower and we already know the pattern from our first
         // try.
         for (image in absImages) {
             if (
-                key.pattern.matcher(image).find() && StringUtils.getDepth(URI(image)) == key.depth
+                key.pattern.matcher(image).find() && getDepth(URI(image)) == key.depth
             ) {
                 downloader.getIt(image)
                 return true
@@ -107,7 +109,7 @@ class BiggestImagePatternStrat private constructor(
             // get all images on page
             val relImages = getImagesOnPage(page)
             // TODO (nice to have): this could filter out redundant images, other servers, etc.
-            val absImages = StringUtils.absolutify(relImages, origUrl)
+            val absImages = absolutify(relImages, origUrl)
 
             // Find largest image
             if (verboseLog) {
@@ -173,7 +175,7 @@ class BiggestImagePatternStrat private constructor(
             var domain: String? = null
             try {
                 val host = URL(uri).host
-                domain = StringUtils.getDomain(host!!)
+                domain = getDomain(host!!)
             } catch (e: MalformedURLException) {
                 e.printStackTrace()
                 throw RuntimeException("nope!")
@@ -187,7 +189,7 @@ class BiggestImagePatternStrat private constructor(
         /** Get the key (pattern and path depth) for the image. */
         private fun formulateKey(uri: String): Key {
             val pattern = formulatePattern(uri)
-            val depth = StringUtils.getDepth(URI(uri))
+            val depth = getDepth(URI(uri))
             return Key(pattern, depth)
         }
     }

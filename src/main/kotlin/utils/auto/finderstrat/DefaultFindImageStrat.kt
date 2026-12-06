@@ -3,6 +3,7 @@ package utils.auto.finderstrat
 import com.google.common.flogger.FluentLogger
 import utils.ImageFinderUtils
 import utils.ResourceOpener
+import utils.absolutify
 import utils.auto.LinkUtils
 import utils.auto.PageOLinks
 import utils.auto.Solution
@@ -39,7 +40,7 @@ class DefaultFindImageStrat(private val images: MutableList<String>) :
                 }
             }
             // Absolutify
-            val absLinks = utils.StringUtils.absolutify(thumbLinks, origUrl)
+            val absLinks = absolutify(thumbLinks, origUrl)
             // Remove ones from other servers
             var thumbUris: MutableList<URI> = LinkUtils.findOnSameServer(origUrl, absLinks)
             if (thumbUris.isEmpty()) {

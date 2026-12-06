@@ -4,7 +4,7 @@ import main.Downloader
 import main.InternetEater
 import utils.HtmlReader
 import utils.ResourceOpener.getReaderForLink
-import utils.StringUtils
+import utils.absolutify
 import java.io.IOException
 import java.util.LinkedList
 import java.util.Queue
@@ -155,7 +155,7 @@ class RabbitHoleHandler {
             println("FOLLOW_LINK: No getLinks found on " + pkg.thisPage)
         }
         for (link in links) {
-            val absLink = StringUtils.absolutify(link, pkg.thisPage!!)
+            val absLink = absolutify(link, pkg.thisPage!!)
             if (InternetEater.downloadIndexHtml) {
                 downloader.getIt(absLink)
             }
@@ -174,7 +174,7 @@ class RabbitHoleHandler {
             println("FOLLOW_THUMB: No getLinks found on " + pkg.thisPage)
         }
         for (link in links) {
-            val absLink = StringUtils.absolutify(link, pkg.thisPage!!)
+            val absLink = absolutify(link, pkg.thisPage!!)
             if (InternetEater.downloadIndexHtml) { //debugging mode
                 downloader.getIt(absLink)
             }
@@ -193,7 +193,7 @@ class RabbitHoleHandler {
             println("DL_LINK: No getLinks found on " + pkg.thisPage)
         }
 
-        val absLinks: MutableList<String> = StringUtils.absolutify(links, pkg.thisPage!!)
+        val absLinks: MutableList<String> = absolutify(links, pkg.thisPage!!)
         downloader.getIt(absLinks)
 
         // Stay on same page
@@ -211,7 +211,7 @@ class RabbitHoleHandler {
             println("DL_THUMB: No thumbs found on " + pkg.thisPage)
         }
 
-        val absLinks: MutableList<String> = StringUtils.absolutify(links, pkg.thisPage!!)
+        val absLinks: MutableList<String> = absolutify(links, pkg.thisPage!!)
         downloader.getIt(absLinks)
 
         handle(pkg.nextCommands, pkg.thisPage)
@@ -230,7 +230,7 @@ class RabbitHoleHandler {
             println("DL_IMG: No images found on " + pkg.thisPage)
         }
 
-        val absLinks = StringUtils.absolutify(links, pkg.thisPage!!)
+        val absLinks = absolutify(links, pkg.thisPage!!)
         downloader.getIt(absLinks)
 
         handle(pkg.nextCommands, pkg.thisPage)
@@ -258,7 +258,7 @@ class RabbitHoleHandler {
         if (InternetEater.downloadIndexHtml) { //debugging mode
             downloader.getItSingleThread(nextPage)
         }
-        val absNextPage = StringUtils.absolutify(nextPage, pkg.thisPage!!)
+        val absNextPage = absolutify(nextPage, pkg.thisPage!!)
 
         /*
      * Start over at PAGE with the next page using the same specifier.

@@ -26,7 +26,7 @@ object ResourceOpener {
                 OkHttpClient().newBuilder().cookieJar(cookieJar).build()
             } else {
                 try {
-                    Insecure.getClient().newBuilder().cookieJar(cookieJar).build()
+                    InsecureClient.getClient().newBuilder().cookieJar(cookieJar).build()
                 } catch (e: Exception) {
                     throw RuntimeException(e)
                 }
@@ -127,7 +127,7 @@ object ResourceOpener {
             } catch (ex: IOException) {
                 // Don't know why this would ever happen, but log it because it could mean
                 // file wasn't written properly
-                Logger.getLogger(StringUtils::class.java.getName())
+                Logger.getLogger(ResourceOpener::class.java.getName())
                     .log(Level.INFO, "Error closing {0}", c)
             }
         }

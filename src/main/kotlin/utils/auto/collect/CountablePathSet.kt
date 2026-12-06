@@ -1,6 +1,7 @@
 package utils.auto.collect
 
-import utils.StringUtils
+import utils.getDepth
+import utils.isImage
 import java.net.URI
 
 /**
@@ -18,7 +19,7 @@ class CountablePathSet(links: MutableList<URI>) : CountableElementSet<URI>(links
         require(numImages == null)
         var localNumImages = 0
         for (link in this) {
-            if (StringUtils.isImage(link!!)) {
+            if (isImage(link!!)) {
                 localNumImages += this.getOccurrences(link)
             }
         }
@@ -35,7 +36,7 @@ class CountablePathSet(links: MutableList<URI>) : CountableElementSet<URI>(links
     fun getAverageDepth(): Int {
         val depths: CountableElementSet<Int?> = CountableElementSet()
         for (uri in this) {
-            depths.add(StringUtils.getDepth(uri!!))
+            depths.add(getDepth(uri!!))
         }
         val i: Int? = depths.getMostFrequent()
         checkNotNull(i) { "Paths were empty" }

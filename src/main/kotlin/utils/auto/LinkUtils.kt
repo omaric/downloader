@@ -1,7 +1,9 @@
 package utils.auto
 
 import com.google.common.flogger.FluentLogger
-import utils.StringUtils
+import utils.isSameDomain
+import utils.isSamePage
+import utils.isSameServer
 import java.net.URI
 import java.net.URISyntaxException
 
@@ -53,7 +55,7 @@ object LinkUtils {
                 log.atInfo().log("Invalid URI: %s", link)
                 continue
             }
-            if (StringUtils.isSameServer(origUrl, uri) && !StringUtils.isSamePage(uri)) {
+            if (isSameServer(origUrl, uri) && !isSamePage(uri)) {
                 sameServerLinks.add(uri)
             }
         }
@@ -70,7 +72,7 @@ object LinkUtils {
         val sameServerLinks: MutableList<URI> = ArrayList(links.size)
         for (link in links) {
             val uri = URI(link)
-            if (StringUtils.isSameDomain(origUrl, uri) && !StringUtils.isSamePage(uri)) {
+            if (isSameDomain(origUrl, uri) && !isSamePage(uri)) {
                 sameServerLinks.add(uri)
             }
         }

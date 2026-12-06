@@ -5,7 +5,7 @@ import main.Downloader
 import main.InternetEater
 import utils.HtmlUtils
 import utils.ResourceOpener
-import utils.StringUtils
+import utils.absolutify
 import utils.auto.Solution
 import java.io.IOException
 
@@ -43,7 +43,7 @@ class SecondImageStrat private constructor(private val downloader: Downloader, p
             if (tag.isNotEmpty()) {
                 val link: String? = HtmlUtils.grabAttribute(tag, "src")
                 // Make absolute
-                val absLink: String? = StringUtils.absolutify(link!!, origUrl!!)
+                val absLink: String? = absolutify(link!!, origUrl!!)
                 downloader.getIt(absLink)
                 // done after second
                 return SecondImageStrat(downloader, origUrl)
