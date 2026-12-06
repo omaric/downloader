@@ -1,7 +1,6 @@
 package utils.auto.finderstrat
 
 import com.google.common.flogger.FluentLogger
-import utils.ImageFinderUtils
 import utils.ResourceOpener
 import utils.auto.PageOLinks
 import utils.auto.Solution
