@@ -1,7 +1,6 @@
 package utils.auto
 
 import utils.auto.collect.CountablePathSet
-import utils.getDepth
 import utils.isImage
 import java.net.URI
 

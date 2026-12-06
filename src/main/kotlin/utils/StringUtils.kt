@@ -2,7 +2,6 @@ package utils
 
 import java.net.URI
 import java.util.Locale
-import java.util.function.IntPredicate
 
 /** Returns the last number in a string, or an empty string. */
 fun getLastNumberInString(str: String): String {
@@ -23,21 +22,5 @@ fun isImage(uri: URI): Boolean {
     val path = uri.path.lowercase(Locale.getDefault())
     return path.endsWith(".png") || path.endsWith(".jpeg") || path.endsWith(".jpg") ||
         path.endsWith(".gif") || path.endsWith(".webp")
-}
-
-/**
- * Gets the number of parts in a path after trimming starting and ending slashes.
- * Behavior for an empty path is undefined (currently returns 1).
- */
-fun getDepth(uri: URI): Int {
-    var path = uri.path
-    while (path.startsWith("/")) {
-        path = path.substring(1)
-    }
-    if (path.endsWith("/")) {
-        path = path.substring(0, path.length - 1)
-    }
-    val slashes = path.chars().filter(IntPredicate { ch -> ch == '/'.code }).count().toInt()
-    return slashes + 1
 }
 

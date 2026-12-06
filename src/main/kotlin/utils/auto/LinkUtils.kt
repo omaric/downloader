@@ -7,6 +7,7 @@ import java.net.URI
 import java.net.URISyntaxException
 import java.net.URL
 import java.util.Locale
+import java.util.function.IntPredicate
 
 /** Utils for comparing and finding URLs  */
 object LinkUtils {
@@ -204,3 +205,19 @@ fun String.getDomainFromHost(): String {
 /** Counts the number of occurrences of [c] in [host]. */
 private fun count(host: String, c: Char): Long =
     host.chars().filter { ch -> ch == c.code }.count()
+
+/**
+ * Gets the number of parts in a path after trimming starting and ending slashes.
+ * Behavior for an empty path is undefined (currently returns 1).
+ */
+fun getDepth(uri: URI): Int {
+    var path = uri.path
+    while (path.startsWith("/")) {
+        path = path.substring(1)
+    }
+    if (path.endsWith("/")) {
+        path = path.substring(0, path.length - 1)
+    }
+    val slashes = path.chars().filter { ch -> ch == '/'.code }.count().toInt()
+    return slashes + 1
+}
