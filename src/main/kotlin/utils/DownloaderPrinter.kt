@@ -2,7 +2,7 @@ package utils
 
 import com.google.common.flogger.FluentLogger
 
-/** Prints stars and stuff  */
+/** Prints stars and stuff. Doesn't use logger for everything. */
 class DownloaderPrinter(private val singleThreadedOutput: Boolean = false) {
     fun printPercentDonePrefix() {
         if (singleThreadedOutput) {

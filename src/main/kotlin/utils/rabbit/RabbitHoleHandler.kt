@@ -33,7 +33,7 @@ import java.util.Queue
  * with an inner text of "Next".
  *
  *
- * Could make multithreaded at searching level.
+ * Could make async at searching level.
  *
  * @author Omari
  * July 27 2015

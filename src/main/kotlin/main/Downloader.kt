@@ -23,7 +23,7 @@ import java.util.Hashtable
 import javax.net.ssl.SSLHandshakeException
 
 /**
- * Thread-safe class for downloading things. After downloading, callers should wait for threads to
+ * Async class for downloading things. After downloading, callers should wait for coroutines to
  * die, or the program will quit prematurely.
  * TODO Test
  * TODO: Pass in single-threaded as a parameter instead of using a static variable.
@@ -66,7 +66,7 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
 
     private val runningJobs = mutableListOf<Job>()
 
-    /** Create a Downloader with the default number of threads. Always set to OVERWRITE when saving an index file.  */
+    /** Create a Downloader. Always set to OVERWRITE when saving an index file.  */
     constructor(overwriteFiles: OverwriteFiles) : this(overwriteFiles, -1)
 
     /** Safe, idempotent way to wait for all coroutines to die.  */
@@ -175,13 +175,14 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
         // long end = System.currentTimeMillis();
         // log.atSevere().log("Time took " + (end - start) + " millis");
 
-        // Multithreaded output
-        printMultithreadedFinished(name)
+        // Async output
+        printAsyncFinished(name)
         synchronized(Downloader::class.java) { alreadyDownloaded.put(url, "downloaded") }
         return ErrValue.OK
     }
 
-    private fun printMultithreadedFinished(name: String) {
+    /** Print a message when a download is finished, but only when using coroutines.  */
+    private fun printAsyncFinished(name: String) {
         if (!SINGLE_THREADED) {
             println("Finished downloading $name")
         }
@@ -255,7 +256,7 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
 
         fun oldMain(args: Array<String>) {
             require(args.isNotEmpty()) { "Needs something to download!" }
-            // Single threaded when we enter from this class.
+            // Single-threaded when we enter from this class.
             val downloader = Downloader(OverwriteFiles.ASK)
             val err: ErrValue = downloader.goToLinkAndDownload(args[0])
             if (err == ErrValue.BAD_URL) {
@@ -265,7 +266,7 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
 
         /**
          * Opens or creates a file, depending on the OverwriteFiles setting. Synchronized across all
-         * threads. Returns OK or an ErrValue.
+         * threads with Java @Synchronized. Returns OK or an ErrValue.
          *
          *
          * We just want to make sure that two Downloaders don't

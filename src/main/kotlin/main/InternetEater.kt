@@ -150,8 +150,7 @@ class InternetEater private constructor(
 
     companion object {
         val log: FluentLogger = FluentLogger.forEnclosingClass()
-        // TODO Only used in downloader. Make it a flag in downloader and remove it from here.
-        /** turns on single threaded downloading. Use -s.  */
+        /** Turns on single threaded downloading. Use -s.  */
         var singleThreaded: Boolean = false
             private set
         // TODO Make function to always download with OverwriteFiles.
