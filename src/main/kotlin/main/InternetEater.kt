@@ -8,7 +8,6 @@ import java.io.IOException
 import java.net.CookieHandler
 import java.net.CookieManager
 import java.net.CookiePolicy
-import java.util.Scanner
 
 /**
  * Grabs a bunch of images on a page, or linked from a central page somehow. Basically an internet
@@ -126,15 +125,13 @@ class InternetEater private constructor(
     )
 
     /**
-     * Get a reader to the URL and look for either pictures on the page, or pictures that are linked
-     * to something.
+     * Get eatin'.
      */
     @Throws(Exception::class)
     fun grab() {
         if (downloadIndexHtml) {
             // download first page for debugging
-            // TODO: Use the proper public method for this!!
-            runBlocking { downloader.downloadWithContext(urlString) }
+            runBlocking { downloader.getIt(urlString) }
         }
 
         if (pageType == PageType.RABBIT_HOLE) {
@@ -172,7 +169,7 @@ class InternetEater private constructor(
             private set
 
         private fun createDownloader(): Downloader {
-            return Downloader(Downloader.OverwriteFiles.OVERWRITE)
+            return Downloader(Downloader.OverwriteFiles.SKIP_FILE)
         }
 
         /** Initialize cookie handling.  */
@@ -186,9 +183,8 @@ class InternetEater private constructor(
         /* Main */
         @Throws(IOException::class)
         fun main(args: Array<String>) {
-            val instance: InternetEater
-            try {
-                instance = getArgs(args)
+            val instance = try {
+                returnEater(args)
             } catch (e: Exception) {
                 println("Problem parsing args: " + e.message)
                 e.printStackTrace()
@@ -208,11 +204,11 @@ class InternetEater private constructor(
 
         /** Grab or solicit args from console.  */
         @Throws(Exception::class)
-        private fun getArgs(argsAndFlags: Array<String>): InternetEater {
-            val justArgs: List<String> = getFlagsAndReturn(argsAndFlags)
+        private fun returnEater(argsAndFlags: Array<String>): InternetEater {
+            val justArgs: List<String> = setFlagsAndReturnArgs(argsAndFlags)
 
             if (justArgs.isEmpty()) {
-                return solicitArgsFromConsole()
+                throw Exception("No arguments provided")
             }
 
             if (justArgs.size < 2) {
@@ -228,10 +224,10 @@ class InternetEater private constructor(
         }
 
         /**
-         * Gets all the InternetEater constant flags in any order. Removes the args so that we can
-         * continue to parse the rest of the arguments in order
+         * Gets all the InternetEater constant flags in any order. Removes the flags from the list
+         * of args and returns the rest of the args.
          */
-        private fun getFlagsAndReturn(args: Array<String>): List<String> {
+        private fun setFlagsAndReturnArgs(args: Array<String>): List<String> {
             val options = mutableListOf<String>()
             val argList = mutableListOf<String>()
             for (arg in args) {
@@ -276,43 +272,6 @@ class InternetEater private constructor(
             return argList
         }
 
-
-
-
-        /** Ask and consume arguments from console.  */
-        private fun solicitArgsFromConsole(): InternetEater {
-            val `in` = Scanner(System.`in`)
-            print("URL: ")
-            val urlString = `in`.nextLine()
-            println(
-                ("Page style "
-                    + "(1 = Page of images, 2 = Thumbnails,"
-                    + " 3 = Thumbs to an HTML page, 4 = Rabbit hole,"
-                    + " 5 = AI): ")
-            )
-            val pageType: PageType = PageType.fromOrdinalString(`in`.nextLine())
-            if (pageType == PageType.THUMBNAILS_TO_HTML_PAGE || pageType == PageType.PAGE_OF_IMAGES) {
-                return InternetEater(urlString, pageType)
-            }
-
-            if (pageType == PageType.RABBIT_HOLE) {
-                TODO("Cannot handle rabbit hole") // solicitRHHandler(urlString)
-            }
-
-            if (pageType == PageType.AUTOMATED) {
-                val downloader = Downloader(Downloader.OverwriteFiles.SKIP_FILE)
-                return InternetEater(AutomatedHandler(urlString, downloader))
-            }
-
-            print("Thumbnail link pattern: ")
-            val thumbLinkPattern = `in`.nextLine()
-            print("Image src pattern: ")
-            val imgSrcPattern = `in`.nextLine()
-
-            return InternetEater(urlString, thumbLinkPattern, imgSrcPattern)
-        }
-
-
         /** Build an InternetEater that uses RabbitHoleHandler.  */
         @Throws(Exception::class)
         private fun buildRabbitHoleHandlerEater(
@@ -321,7 +280,7 @@ class InternetEater private constructor(
         ): InternetEater {
             require(args.size >= 3) { "3+ args must be supplied for rabbit hole page type." }
 
-            val sharedDownloader = Downloader(Downloader.OverwriteFiles.SKIP_FILE)
+            val sharedDownloader = createDownloader()
             val rhh = RabbitHoleHandler(args, sharedDownloader)
             return InternetEater(urlString, sharedDownloader, rhh)
         }
@@ -332,7 +291,7 @@ class InternetEater private constructor(
         ): InternetEater {
             require(args.size == 2) { "Number of args are wrong" }
 
-            val sharedDownloader = Downloader(Downloader.OverwriteFiles.SKIP_FILE)
+            val sharedDownloader = createDownloader()
             val automatedHandler = AutomatedHandler(urlString, sharedDownloader)
             return InternetEater(automatedHandler)
         }

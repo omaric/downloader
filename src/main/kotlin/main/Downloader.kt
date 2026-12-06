@@ -26,10 +26,11 @@ import javax.net.ssl.SSLHandshakeException
  * Async class for downloading things. After downloading, callers should wait for coroutines to
  * die, or the program will quit prematurely.
  * TODO Test
- * TODO: Pass in single-threaded as a parameter instead of using a static variable.
- *
  */
-class Downloader private constructor(private val overwriteFiles: OverwriteFiles, unused: Int = -1) {
+class Downloader(
+    private val overwriteFiles: OverwriteFiles,
+    private val isSingleThreaded: Boolean = false,
+) {
 
     enum class ErrValue {
         OK,
@@ -65,9 +66,7 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
     }
 
     private val runningJobs = mutableListOf<Job>()
-
-    /** Create a Downloader. Always set to OVERWRITE when saving an index file.  */
-    constructor(overwriteFiles: OverwriteFiles) : this(overwriteFiles, -1)
+    private val printer: DownloaderPrinter = DownloaderPrinter(isSingleThreaded)
 
     /** Safe, idempotent way to wait for all coroutines to die.  */
     fun waitForJobsToDie() {
@@ -93,7 +92,7 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
      * for downloading.
      */
     fun getIt(address: String?) {
-        if (InternetEater.singleThreaded) {
+        if (isSingleThreaded) {
             // Block until done. This is useful for debugging.
             runBlocking {
                 downloadWithContext(address)
@@ -108,8 +107,7 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
     }
 
     /** Download the thing at this link.  */
-    // TODO (now) make private!!
-    suspend fun downloadWithContext(link: String?) = withContext(Dispatchers.IO) {
+    private suspend fun downloadWithContext(link: String?) = withContext(Dispatchers.IO) {
          goToLinkAndDownload(link)
     }
 
@@ -153,7 +151,7 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
         if (err.isNotOk) {
             return err
         }
-        PRINTER.printGettingInfoToConsole(name, connection)
+        printer.printGettingInfoToConsole(name, connection)
 
         // long start = System.currentTimeMillis();
         // This could be moved into downloadBuffered or another
@@ -183,7 +181,7 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
 
     /** Print a message when a download is finished, but only when using coroutines.  */
     private fun printAsyncFinished(name: String) {
-        if (!SINGLE_THREADED) {
+        if (!isSingleThreaded) {
             println("Finished downloading $name")
         }
     }
@@ -196,7 +194,7 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
         foust: FileOutputStream
     ): ErrValue {
         val byteMe = ByteArray(BYTES_SIZE)
-        PRINTER.printPercentDonePrefix()
+        printer.printPercentDonePrefix()
         try {
             var bytesRead = ist.read(byteMe)
             var totalBytesRead = bytesRead
@@ -209,7 +207,7 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
                 totalBytesRead += bytesRead
 
                 // Track progress in 10 *'s
-                starsPrinted = PRINTER.printStars(fileSize, totalBytesRead, starsPrinted)
+                starsPrinted = printer.printStars(fileSize, totalBytesRead, starsPrinted)
             }
         } catch (e: IOException) {
             if (e is SSLHandshakeException) {
@@ -221,9 +219,10 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
         }
 
         // End stars
-        PRINTER.printStarEnd()
+        printer.printStarEnd()
         return ErrValue.OK
     }
+
     // Untested
     // Could be moved into a different class
     /** Gets the full path and makes the download folder if needed.  */
@@ -246,10 +245,12 @@ class Downloader private constructor(private val overwriteFiles: OverwriteFiles,
 
         /** Could be useful for getLinks with the same name, but different paths.  */
         private val alreadyDownloaded: Hashtable<String, String> = Hashtable<String, String>()
-        private val SINGLE_THREADED: Boolean = InternetEater.singleThreaded
-        private val PRINTER: DownloaderPrinter = DownloaderPrinter(SINGLE_THREADED)
 
-        /** Creates a Downloader just for downloading indices. Always overwrites.  */
+
+        /**
+         * Creates a Downloader just for downloading indices. Always overwrites.
+         * TODO: Use singleton object!!
+         */
         fun newIndexDownloader(): Downloader {
             return Downloader(OverwriteFiles.OVERWRITE)
         }
