@@ -12,6 +12,7 @@ import java.util.Locale
 object LinkUtils {
     private const val MINIMUM_SIZE = 10
     private val log: FluentLogger = FluentLogger.forEnclosingClass()
+
     /**
      * Takes a list of URLs and sees if the vast majority are direct images vs paths to pages.
      * Remove paths that don't have the same depth. Returns empty page if no links.
@@ -79,16 +80,16 @@ object LinkUtils {
         }
         return sameServerLinks
     }
+}
 
-    fun discardLinksWithQueries(imgUris: MutableList<URI>): MutableList<URI> {
-        val noQuery: MutableList<URI> = ArrayList(imgUris.size)
-        for (img in imgUris) {
-            if (img.getQuery() == null) {
-                noQuery.add(img)
-            }
+fun discardLinksWithQueries(imgUris: MutableList<URI>): MutableList<URI> {
+    val noQuery: MutableList<URI> = ArrayList(imgUris.size)
+    for (img in imgUris) {
+        if (img.getQuery() == null) {
+            noQuery.add(img)
         }
-        return noQuery
     }
+    return noQuery
 }
 
 /**

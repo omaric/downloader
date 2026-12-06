@@ -6,6 +6,7 @@ import utils.auto.absolutify
 import utils.auto.LinkUtils
 import utils.auto.PageOLinks
 import utils.auto.Solution
+import utils.auto.discardLinksWithQueries
 import utils.auto.dlstrat.getImagesOnPage
 import utils.auto.finderstrat.NoImages.Companion.NO_IMAGES
 import java.io.IOException
@@ -42,7 +43,7 @@ class NonThumbStrat(private val images: MutableList<String>) : Solution.FindImag
             if (imgUris.isEmpty()) {
                 imgUris = LinkUtils.findOnSameDomain(origUrl, absLinks)
             }
-            val noQueryUris = LinkUtils.discardLinksWithQueries(imgUris)
+            val noQueryUris = discardLinksWithQueries(imgUris)
 
             // Make sure all same path type and depth
             val pageOLinks: PageOLinks = LinkUtils.collapseOnSamePath(noQueryUris)
