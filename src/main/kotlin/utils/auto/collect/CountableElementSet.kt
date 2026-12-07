@@ -55,6 +55,8 @@ import java.util.Objects
  * for most things. The only time I actually count the total of items including dupes (getTotalSum()) I don't
  * really need the dupes. If I find out I do, then I could just use the new extended List type and create a
  * method removeDupes() to convert it to a simple Set.
+ *
+ * TODO: Convert this to a subtype of Set! Remove delegate!
  */
 open class CountableElementSet<E> : AbstractCollection<E?> {
     private val delegate = HashMap<E?, Int?>()
@@ -80,7 +82,7 @@ open class CountableElementSet<E> : AbstractCollection<E?> {
 
     // SPECIAL METHODS
     /**
-     * The number of elements, including dupes. We could cache this, but we don't use this often.
+     * The number of elements, including dupes. We could cache this, but we don't use this.
      */
     fun getTotalSum(): Int
     {

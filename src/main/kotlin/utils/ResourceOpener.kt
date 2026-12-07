@@ -121,7 +121,6 @@ object ResourceOpener {
 
     /**
      * Close any closeable. Argument can be null.
-     * TODO: Use using on our closeables instead.
      */
     fun closeQuietly(c: Closeable?) {
         if (c != null) {
