@@ -78,11 +78,13 @@ class Downloader(
         }
     }
 
-    /** Temporary method to get an index downloader, if enabled.  */
+    /** Temporary method to get an index downloader, if enabled. */
     fun getIndexIfEnabled(urlString: String) {
         if (downloadIndexHtml) {
-            val temp = newIndexDownloader(isSingleThreaded)
-            temp.getIt(urlString)
+            if (indexDownloader == null) {
+                indexDownloader = createIndexDownloader(isSingleThreaded)
+            }
+            indexDownloader!!.getIt(urlString)
         }
     }
 
@@ -255,24 +257,19 @@ class Downloader(
         /** Could be useful for getLinks with the same name, but different paths.  */
         private val alreadyDownloaded: Hashtable<String, String> = Hashtable<String, String>()
 
-
         /**
-         * Creates a new Downloader just for downloading indices. Always overwrites. Make sure
-         * downloading indices is enabled before calling this method.
-         * TODO: Use singleton object!!
+         * Creates a new Downloader just for downloading indices. Always overwrites. Uses single-thread mode iff the
+         * creator does.
          */
-        private fun newIndexDownloader(isSingleThreaded: Boolean) =
+        private fun createIndexDownloader(isSingleThreaded: Boolean) =
             Downloader(OverwriteFiles.OVERWRITE, true, isSingleThreaded)
 
-        fun oldMain(args: Array<String>) {
-            require(args.isNotEmpty()) { "Needs something to download!" }
-            // Single-threaded when we enter from this class.
-            val downloader = Downloader(OverwriteFiles.ASK, false)
-            val err: ErrValue = downloader.goToLinkAndDownload(args[0])
-            if (err == ErrValue.BAD_URL) {
-                println("\nError: Bad URL")
-            }
-        }
+        /**
+         * A singleton just for downloading indices.
+         *
+         * A Kotlin `object` doesn't work well for creating an instance of a class from within that class.
+         */
+        private var indexDownloader: Downloader? = null
 
         /**
          * Opens or creates a file, depending on the OverwriteFiles setting. Synchronized across all
