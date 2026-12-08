@@ -1,6 +1,6 @@
 package utils.auto
 
-import utils.auto.collect.CountablePathSet
+import utils.auto.collect.LinkSet
 import utils.isImage
 import java.net.URI
 
@@ -8,9 +8,9 @@ import java.net.URI
  * Ordered list of getLinks and operations on them.
  */
 class PageOLinks(links: MutableList<URI>) {
-    private val set: CountablePathSet = CountablePathSet(links)
+    private val set: LinkSet = LinkSet(links)
 
-    /** Returns true if links are mostly images. */
+    /** Returns true if links are mostly images. Was used, now unused. */
     val areMostlyImages: Boolean = set.areMostlyImages()
 
     /** Returns true if there are at least MINIMUM_IMAGES images vs pages. */
@@ -37,10 +37,10 @@ class PageOLinks(links: MutableList<URI>) {
         set.removeAll(toRemove)
     }
 
-    fun getLinks(): MutableList<String> = set.getPaths()
+    fun getLinks(): MutableList<String> = set.getLinks()
 
     /**
-     * Finds the average depth of paths and remove any that don't fit
+     * Finds the average depth of links and remove any that don't fit
      */
     fun collapseDepth() {
         val mostFrequentDepth: Int = set.getMostFrequentDepth()
