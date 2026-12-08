@@ -46,7 +46,7 @@ class AutomatedHandler(
         }
         // Download one to see the best way to download
         val firstThumbLink = thumbLinks.removeFirst()
-        val dlStrat = findDownloadSolution(firstThumbLink)
+        val dlStrat = findDownloadSolution(firstThumbLink.toString())
         if (dlStrat == null) {
             logger.atInfo().log("Couldn't find how to download images from list of thumbs.")
             return
@@ -77,7 +77,7 @@ class AutomatedHandler(
      * Finds a solution, might downloadAll one item to do it. imageLinks must be absolute.
      */
     @Throws(IOException::class)
-    private fun findDownloadSolution(imageLink: URI): DownloadStrategy? {
+    private fun findDownloadSolution(imageLink: String): DownloadStrategy? {
         logger.atInfo().log("Seeing which image to downloadAll at thumbs...")
         // First see if these are just plain thumbnails
         var strat: DownloadStrategy? = tryDirectImageStrat(
@@ -103,14 +103,14 @@ class AutomatedHandler(
         }
 
         // update
-        strat = tryLongestUrlStrat(downloader, origUrl, imageLink.toString())
+        strat = tryLongestUrlStrat(downloader, origUrl, imageLink)
         if (strat != null) {
             logger.atInfo().log("Using longest url strat")
             return strat
         }
 
         logger.atInfo().log("Using second image strat")
-        return getSecondImage(downloader, origUrl, imageLink.toString())
+        return getSecondImage(downloader, origUrl, imageLink)
     }
 
 

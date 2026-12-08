@@ -128,9 +128,9 @@ class BiggestImagePatternStrat private constructor(
         fun tryBiggestImagePatternStrat(
             downloader: Downloader,
             origUrl: String,
-            page: URI,
+            page: String,
         ): BiggestImagePatternStrat? {
-            val biggestImage: ImageUriAndSize = downloadImageBySize(downloader, origUrl, page.toString(), true)
+            val biggestImage: ImageUriAndSize = downloadImageBySize(downloader, origUrl, page, true)
             if (biggestImage == ImageUriAndSize.EMPTY) {
                 return null
             }
