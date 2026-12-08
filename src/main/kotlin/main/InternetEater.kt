@@ -35,6 +35,7 @@ class InternetEater private constructor(
 ) {
     /**
      * The different types of pages that contain images
+     * TODO (NOW): Set automated to be the default page type.
      */
     enum class PageType {
         /** A web page that contains a bunch of images, no getLinks. Type 1 (unavailable) */
