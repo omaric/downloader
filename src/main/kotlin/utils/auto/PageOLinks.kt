@@ -52,7 +52,7 @@ class PageOLinks(links: MutableList<URI>) {
      * Finds the average depth of paths and remove any that don't fit
      */
     fun collapseDepth() {
-        val averageDepth: Int = set.getAverageDepth()
+        val averageDepth: Int = set.getMostFrequentDepth()
         val toRemove: MutableSet<URI?> = HashSet()
         for (uri in set) {
             if (uri != null && getDepth(uri) != averageDepth) {

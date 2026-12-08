@@ -5,25 +5,24 @@ import utils.isImage
 import java.net.URI
 
 /**
- * CountableElementSet (uniques) for URIs.
- * TODO tests
+ * Unique paths with helpers for classifying image galleries. Ignores duplicate links by using set.
  */
-class CountablePathSet(links: MutableList<URI>) : CountableElementSet<URI>(links) {
+class CountablePathSet(links: MutableList<URI>) : HashSet<URI>(links) {
     /**
      * Path is either going to be images or HTML pages.
      */
     var numImages: Int? = null
 
-    /** Returns true if mostly images. Counts images for the first time. */
+    /** Returns true if most links are images. Counts images for the first time. */
     fun areMostlyImages(): Boolean {
         require(numImages == null)
         var localNumImages = 0
         for (link in this) {
-            if (link!!.isImage()) {
-                localNumImages += this.getOccurrences(link)
+            if (link.isImage()) {
+                localNumImages++
             }
         }
-        val totalLinks: Int = this.size // Ignore dupes and just use size
+        val totalLinks: Int = this.size
         numImages = localNumImages
         // Handle case of 0-1 links
         if (totalLinks == 0) {
@@ -35,32 +34,35 @@ class CountablePathSet(links: MutableList<URI>) : CountableElementSet<URI>(links
         return numImages!! >= (totalLinks / 2)
     }
 
+    /** Returns true if there are at least MINIMUM_IMAGES images. */
     fun hasMultipleImages(): Boolean {
         require(numImages != null)
+        // require won't cause an autocast to non-null
         return numImages!! >= MINIMUM_IMAGES
     }
 
-    fun getAverageDepth(): Int {
-        val depths: CountableElementSet<Int?> = CountableElementSet()
-        for (uri in this) {
-            depths.add(getDepth(uri!!))
-        }
-        val i: Int? = depths.getMostFrequent()
-        checkNotNull(i) { "Paths were empty" }
-        return i
+    /**
+     * Finds the most frequent depth of paths. Returns -1 if no paths.
+     */
+    fun getMostFrequentDepth(): Int {
+        // Get a map of depths to counts of that depth
+        val depthCounts = this
+            .map { getDepth(it) }
+            .groupingBy { it }
+            .eachCount()
+        // maxByOrNull returns the maximum value in the map and our key is the depth
+        return depthCounts.maxByOrNull { it.value }?.key
+            ?: -1
     }
 
 
+    // TODO: Don't convert to String!
     fun getPaths(): MutableList<String> {
         val list: MutableList<String> = ArrayList()
         for (uri in this) {
             list.add(uri.toString())
         }
         return list
-    }
-
-    fun foreach(): Any? {
-        return null
     }
 
     companion object {
