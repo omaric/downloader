@@ -2,9 +2,9 @@ package utils.auto.dlstrat
 
 import com.google.common.flogger.FluentLogger
 import main.Downloader
-import main.InternetEater
 import utils.auto.absolutify
 import utils.auto.Solution
+import utils.auto.getImagesOnPage
 import java.io.IOException
 
 /** Used at a site that has a bunch of tiny gifs and pngs and one big jpg image  */

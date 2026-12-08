@@ -2,12 +2,12 @@ package utils.auto.dlstrat
 
 import com.google.common.flogger.FluentLogger
 import main.Downloader
-import main.InternetEater
 import utils.ResourceOpener
 import utils.auto.absolutify
 import utils.auto.Solution
 import utils.auto.getDepth
 import utils.auto.getDomainFromHost
+import utils.auto.getImagesOnPage
 import java.io.IOException
 import java.net.MalformedURLException
 import java.net.URI

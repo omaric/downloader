@@ -60,8 +60,4 @@ class PageOLinks(links: MutableList<String>) {
     }
 
     fun isEmpty(): Boolean = set.isEmpty()
-
-    companion object {
-        val EMPTY: PageOLinks = PageOLinks(ArrayList())
-    }
 }

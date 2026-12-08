@@ -5,7 +5,6 @@ import main.InternetEater
 import java.net.MalformedURLException
 import java.net.URI
 import java.net.URISyntaxException
-import java.util.Locale
 
 /* Utils for comparing and finding URLs.  */
 
@@ -29,9 +28,6 @@ fun collapseOnSamePath(links: MutableList<String>): PageOLinks {
 
     // First see if there are enough to make an assessment
     if (linkPage.size() < MININUM_NUM_LINKS) {
-        if (linkPage.size() == 0) {
-            return PageOLinks.EMPTY
-        }
         return linkPage
     }
 
@@ -138,7 +134,6 @@ internal fun absolutify(
     } else {
         absoluteUri
     }
-    // for now, return the String
     return resultUri.toString()
 }
 
