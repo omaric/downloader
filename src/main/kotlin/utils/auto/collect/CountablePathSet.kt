@@ -3,7 +3,6 @@ package utils.auto.collect
 import utils.auto.getDepth
 import utils.isImage
 import java.net.URI
-import java.nio.file.Files.delete
 
 /**
  * Unique paths with helpers for classifying image galleries. Ignores duplicate links by using set.
@@ -37,10 +36,10 @@ class CountablePathSet(links: MutableList<URI>) : HashSet<URI>(links) {
         return numImages!! >= (totalLinks / 2)
     }
 
-    /** Returns true if there are at least MINIMUM_IMAGES images. */
-    fun hasMultipleImages(): Boolean {
+    /** Returns true if there are at least MINIMUM_IMAGES images vs pages. */
+    fun hasSufficientImages(): Boolean {
         require(numImages != null)
-        // require won't cause an autocast to non-null
+        // numImages is a var, so we need a null check again
         return numImages!! >= MINIMUM_IMAGES
     }
 
@@ -69,6 +68,7 @@ class CountablePathSet(links: MutableList<URI>) : HashSet<URI>(links) {
     }
 
     companion object {
+        /** The minimum number of images for calculating. */
         private const val MINIMUM_IMAGES = 10
     }
 }

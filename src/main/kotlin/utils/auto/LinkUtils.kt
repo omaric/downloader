@@ -12,6 +12,11 @@ import java.util.Locale
 
 /** Minimum number of links to make decisions on. */
 private const val MININUM_NUM_LINKS = 10
+/**
+ * Minimum number of images to consider it mostly links to images. Fewer than this and we
+ * consider it mostly links to pages.
+ */
+private const val LOTS_OF_IMAGES = 10
 
 /** Logger for this file. */
 private val log: FluentLogger = FluentLogger.forEnclosingClass()
@@ -31,7 +36,7 @@ fun collapseOnSamePath(links: MutableList<URI>): PageOLinks {
         return linkPage
     }
 
-    if (linkPage.hasMultipleImages()) {
+    if (linkPage.hasSufficientImages) {
         // If we have multiple (more than the minimum) images then save only the images
         linkPage.removeNonImages()
     } else {

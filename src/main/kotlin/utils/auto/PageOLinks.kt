@@ -10,20 +10,16 @@ import java.net.URI
 class PageOLinks(links: MutableList<URI>) {
     private val set: CountablePathSet = CountablePathSet(links)
 
-    /** Returns true if links are mostly images. Set upon initialization and never updated.  */
+    /** Returns true if links are mostly images. */
     val areMostlyImages: Boolean = set.areMostlyImages()
 
-    private val hasMultipleImages: Boolean = set.hasMultipleImages()
-
-    /**  Has over the minimum num images. */
-    fun hasMultipleImages(): Boolean {
-        return hasMultipleImages
-    }
+    /** Returns true if there are at least MINIMUM_IMAGES images vs pages. */
+    val hasSufficientImages: Boolean = set.hasSufficientImages()
 
     fun removeNonImages() {
         val toRemove: MutableSet<URI?> = HashSet()
         for (uri in set) {
-            if (uri != null && !uri.isImage()) {
+            if (!uri.isImage()) {
                 toRemove.add(uri)
             }
         }
@@ -34,7 +30,7 @@ class PageOLinks(links: MutableList<URI>) {
     fun removeImages() {
         val toRemove: MutableSet<URI?> = HashSet()
         for (uri in set) {
-            if (uri != null && uri.isImage()) {
+            if (uri.isImage()) {
                 toRemove.add(uri)
             }
         }
@@ -47,10 +43,13 @@ class PageOLinks(links: MutableList<URI>) {
      * Finds the average depth of paths and remove any that don't fit
      */
     fun collapseDepth() {
-        val averageDepth: Int = set.getMostFrequentDepth()
+        val mostFrequentDepth: Int = set.getMostFrequentDepth()
+        if (mostFrequentDepth == -1) {
+            return
+        }
         val toRemove: MutableSet<URI?> = HashSet()
         for (uri in set) {
-            if (uri != null && getDepth(uri) != averageDepth) {
+            if (getDepth(uri) != mostFrequentDepth) {
                 toRemove.add(uri)
             }
         }
