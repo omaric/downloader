@@ -37,7 +37,7 @@ class PageOLinks(links: MutableList<URI>) {
         set.removeAll(toRemove)
     }
 
-    fun getLinks(): MutableList<String> = set.getLinks()
+    fun getLinks(): MutableList<URI> = set.getLinks()
 
     /**
      * Finds the average depth of links and remove any that don't fit

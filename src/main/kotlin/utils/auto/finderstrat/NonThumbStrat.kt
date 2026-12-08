@@ -19,8 +19,8 @@ import java.net.URISyntaxException
  * A strategy for finding JS-enabled thumbnails. Looks for any large images on the page without
  * links. i.e. Imgur stores image in full size, resizing using JS.
  */
-class NonThumbStrat(private val images: MutableList<String>) : Solution.FindImageStrategy {
-    override fun getList(): MutableList<String> = images
+class NonThumbStrat(private val images: MutableList<URI>) : Solution.FindImageStrategy {
+    override fun getList(): MutableList<URI> = images
 
     companion object {
         val log: FluentLogger = FluentLogger.forEnclosingClass()

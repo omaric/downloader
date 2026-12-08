@@ -17,10 +17,10 @@ import java.net.URISyntaxException
  * Returns either a list of images or a list of paths. If paths, each path should lead to an
  * image.
  */
-class DefaultFindImageStrat(private val images: MutableList<String>) :
+class DefaultFindImageStrat(private val images: MutableList<URI>) :
     Solution.FindImageStrategy {
 
-    override fun getList(): MutableList<String> {
+    override fun getList(): MutableList<URI> {
         return images
     }
 

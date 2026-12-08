@@ -55,12 +55,7 @@ class LinkSet(links: MutableList<URI>) : HashSet<URI>(links) {
     }
 
 
-    // TODO: Don't convert to String!
-    fun getLinks(): MutableList<String> {
-        val list: MutableList<String> = ArrayList()
-        for (uri in this) {
-            list.add(uri.toString())
-        }
-        return list
+    fun getLinks(): MutableList<URI> {
+        return this.toMutableList()
     }
 }

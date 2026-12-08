@@ -1,10 +1,10 @@
 package utils.auto.finderstrat
 
 import utils.auto.Solution
-import java.util.ArrayList
+import java.net.URI
 
 class NoImages : Solution.FindImageStrategy {
-    override fun getList(): MutableList<String> = ArrayList<String>(0)
+    override fun getList() = mutableListOf<URI>()
 
     companion object {
         @JvmField

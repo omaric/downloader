@@ -45,13 +45,13 @@ class AutomatedHandler(
         }
         // Download one to see the best way to download
         val firstThumbLink = thumbLinks.removeFirst()
-        val dlStrat = findDownloadSolution(firstThumbLink)
+        val dlStrat = findDownloadSolution(firstThumbLink.toString())
         if (dlStrat == null) {
             logger.atInfo().log("Couldn't find how to download images from list of thumbs.")
             return
         }
         // Now use that strategy for the rest of them
-        dlStrat.downloadAll(thumbLinks)
+        dlStrat.downloadAll(thumbLinks.map { it.toString() }.toMutableList())
 
         // next page strat goes here
     }
