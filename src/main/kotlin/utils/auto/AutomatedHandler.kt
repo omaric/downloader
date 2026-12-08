@@ -11,6 +11,7 @@ import utils.auto.finderstrat.DefaultFindImageStrat
 import utils.auto.finderstrat.NoImages
 import utils.auto.nextpagestrat.ArrowNextPageStrat.Companion.tryArrowNextPageStrat
 import java.io.IOException
+import java.net.URI
 import java.net.URISyntaxException
 
 /** Main class for our Automated Handler. Uses "AI" to determine what we want to download.  */
@@ -45,7 +46,7 @@ class AutomatedHandler(
         }
         // Download one to see the best way to download
         val firstThumbLink = thumbLinks.removeFirst()
-        val dlStrat = findDownloadSolution(firstThumbLink.toString())
+        val dlStrat = findDownloadSolution(firstThumbLink)
         if (dlStrat == null) {
             logger.atInfo().log("Couldn't find how to download images from list of thumbs.")
             return
@@ -76,7 +77,7 @@ class AutomatedHandler(
      * Finds a solution, might downloadAll one item to do it. imageLinks must be absolute.
      */
     @Throws(IOException::class)
-    private fun findDownloadSolution(imageLink: String): DownloadStrategy? {
+    private fun findDownloadSolution(imageLink: URI): DownloadStrategy? {
         logger.atInfo().log("Seeing which image to downloadAll at thumbs...")
         // First see if these are just plain thumbnails
         var strat: DownloadStrategy? = tryDirectImageStrat(
@@ -102,14 +103,14 @@ class AutomatedHandler(
         }
 
         // update
-        strat = tryLongestUrlStrat(downloader, origUrl, imageLink)
+        strat = tryLongestUrlStrat(downloader, origUrl, imageLink.toString())
         if (strat != null) {
             logger.atInfo().log("Using longest url strat")
             return strat
         }
 
         logger.atInfo().log("Using second image strat")
-        return getSecondImage(downloader, origUrl, imageLink)
+        return getSecondImage(downloader, origUrl, imageLink.toString())
     }
 
 

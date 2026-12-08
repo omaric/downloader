@@ -5,7 +5,6 @@ import main.InternetEater
 import java.net.MalformedURLException
 import java.net.URI
 import java.net.URISyntaxException
-import java.net.URL
 import java.util.Locale
 
 /* Utils for comparing and finding URLs.  */
@@ -99,18 +98,17 @@ fun discardLinksWithQueries(imgUris: MutableList<URI>): MutableList<URI> {
     return noQuery
 }
 
+/* temp string versions */
+fun absolutify(maybePartialUrl: String, urlWithHost: String): String {
+    return absolutify(URI(maybePartialUrl), urlWithHost)
+}
+
 /**
  * Returns an absolute URL for [maybePartialUrl] relative to [urlWithHost].
  * Handles absolute URLs and optionally converts HTTPS to HTTP.
  */
-@Suppress("SpellCheckingInspection")
-fun absolutify(maybePartialUrl: String, urlWithHost: String): String {
-    try {
-        return absolutify(maybePartialUrl, urlWithHost, InternetEater.terminateSsl)
-    } catch (npe: NullPointerException) {
-        println(String.format("absolutify %s %s ", maybePartialUrl, urlWithHost))
-        throw npe
-    }
+fun absolutify(maybePartialUrl: URI, urlWithHost: String): String {
+    return absolutify(maybePartialUrl, urlWithHost, InternetEater.terminateSsl)
 }
 
 /** Returns a brand new list of strings with each element absolutified. */
@@ -122,38 +120,34 @@ fun absolutify(
 
 /** Visible for testing. */
 fun absolutify(
-    maybePartialUrl: String,
+    maybePartialUrl: URI,
     urlWithHost: String,
     terminateSSL: Boolean
 ): String {
-    if (maybePartialUrl.lowercase().startsWith("http")) {
-        if (maybePartialUrl.lowercase(Locale.getDefault()).startsWith("https") && terminateSSL) {
-            return "http" + maybePartialUrl.substring(5)
-        }
-        return maybePartialUrl
-    } else if (maybePartialUrl.startsWith("//")) {
-        return try {
-            val protocol = URL(urlWithHost).protocol + ":"
-            protocol + maybePartialUrl
-        } catch (e: MalformedURLException) {
-            throw RuntimeException(e)
-        }
-    }
-
-    val url = try {
-        URL(urlWithHost)
-    } catch (e: MalformedURLException) {
-        throw RuntimeException(e)
-    }
-
-    val protocol = if (terminateSSL) "http" else url.protocol
-    val protocolAndHost = "$protocol://${url.host}"
-
-    return if (maybePartialUrl.startsWith("/")) {
-        protocolAndHost + maybePartialUrl
+    val baseUri = URI(urlWithHost)
+    // First check if we are terminating SSL and this is an https link. If so, convert to http.
+    // It's absolute already, so no resolution is needed.
+    val normalizedBase = if (terminateSSL && baseUri.scheme.equals("https", ignoreCase = true)) {
+        baseUri.withScheme("http")
     } else {
-        "$protocolAndHost/$maybePartialUrl"
+        baseUri
     }
+    // absolutify() actually already exists in the standard library, but it doesn't handle the SSL
+    // termination, so we do it here.
+    val absoluteUri = normalizedBase.resolve(maybePartialUrl).normalize()
+    val resultUri = if (terminateSSL && absoluteUri.scheme.equals("https", ignoreCase = true)) {
+        absoluteUri.withScheme("http")
+    } else {
+        absoluteUri
+    }
+    // for now, return the String
+    return resultUri.toString()
+}
+
+private fun URI.withScheme(scheme: String): URI {
+    val uriString = toString()
+    val schemeEnd = uriString.indexOf(':')
+    return URI(scheme + uriString.substring(schemeEnd))
 }
 
 /** Is this the same server as [origUri]? Handles relative links. Different subdomains return false. */

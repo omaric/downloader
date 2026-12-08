@@ -28,7 +28,7 @@ class DirectImageStrat private constructor(d: Downloader, private val origUrl: S
         fun tryDirectImageStrat(
             downloader: Downloader,
             origUrl: String?,
-            page: String,
+            page: URI,
         ): DirectImageStrat? {
             log.atInfo().log("Checking page...")
             if (!page.isImage()) {
