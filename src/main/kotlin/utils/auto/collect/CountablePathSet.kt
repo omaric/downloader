@@ -13,34 +13,36 @@ class CountablePathSet(links: MutableList<URI>) : HashSet<URI>(links) {
      */
     var numImages: Int? = null
 
-    /**
-     * Returns true if most links are images. Counts images for the first time and overwrites if
-     *  called again.
-     */
-    fun areMostlyImages(): Boolean {
+    init {
         var localNumImages = 0
         for (link in this) {
             if (link.isImage()) {
                 localNumImages++
             }
         }
-        val totalLinks: Int = this.size
-        numImages = localNumImages
+        this.numImages = localNumImages
+    }
+
+    /**
+     * Returns true if most links are images. Counts images for the first time and overwrites if
+     *  called again.
+     */
+    fun areMostlyImages(): Boolean {
         // Handle case of 0-1 links
-        if (totalLinks == 0) {
+        if (this.isEmpty()) {
             return false
         }
-        if (totalLinks == 1) {
+        if (this.size == 1) {
             return numImages == 1
         }
-        return numImages!! >= (totalLinks / 2)
+        return numImages!! >= (this.size / 2)
     }
 
     /** Returns true if there are at least MINIMUM_IMAGES images vs pages. */
-    fun hasSufficientImages(): Boolean {
+    fun hasMoreThanThisNumOfImages(minimum: Int): Boolean {
         require(numImages != null)
         // numImages is a var, so we need a null check again
-        return numImages!! >= MINIMUM_IMAGES
+        return numImages!! >= minimum
     }
 
     /**
@@ -65,10 +67,5 @@ class CountablePathSet(links: MutableList<URI>) : HashSet<URI>(links) {
             list.add(uri.toString())
         }
         return list
-    }
-
-    companion object {
-        /** The minimum number of images for calculating. */
-        private const val MINIMUM_IMAGES = 10
     }
 }

@@ -14,7 +14,7 @@ class PageOLinks(links: MutableList<URI>) {
     val areMostlyImages: Boolean = set.areMostlyImages()
 
     /** Returns true if there are at least MINIMUM_IMAGES images vs pages. */
-    val hasSufficientImages: Boolean = set.hasSufficientImages()
+    fun hasLotsOfImages(minimum: Int): Boolean = set.hasMoreThanThisNumOfImages(minimum)
 
     fun removeNonImages() {
         val toRemove: MutableSet<URI?> = HashSet()

@@ -36,7 +36,7 @@ fun collapseOnSamePath(links: MutableList<URI>): PageOLinks {
         return linkPage
     }
 
-    if (linkPage.hasSufficientImages) {
+    if (linkPage.hasLotsOfImages(LOTS_OF_IMAGES)) {
         // If we have multiple (more than the minimum) images then save only the images
         linkPage.removeNonImages()
     } else {
