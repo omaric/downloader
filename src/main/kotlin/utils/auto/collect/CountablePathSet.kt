@@ -3,6 +3,7 @@ package utils.auto.collect
 import utils.auto.getDepth
 import utils.isImage
 import java.net.URI
+import java.nio.file.Files.delete
 
 /**
  * Unique paths with helpers for classifying image galleries. Ignores duplicate links by using set.
@@ -13,9 +14,11 @@ class CountablePathSet(links: MutableList<URI>) : HashSet<URI>(links) {
      */
     var numImages: Int? = null
 
-    /** Returns true if most links are images. Counts images for the first time. */
+    /**
+     * Returns true if most links are images. Counts images for the first time and overwrites if
+     *  called again.
+     */
     fun areMostlyImages(): Boolean {
-        require(numImages == null)
         var localNumImages = 0
         for (link in this) {
             if (link.isImage()) {

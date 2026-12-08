@@ -10,15 +10,10 @@ import java.net.URI
 class PageOLinks(links: MutableList<URI>) {
     private val set: CountablePathSet = CountablePathSet(links)
 
-    // see if majority of them are images or paths
-    private val isMostlyImages: Boolean = set.areMostlyImages()
+    /** Returns true if links are mostly images. Set upon initialization and never updated.  */
+    val areMostlyImages: Boolean = set.areMostlyImages()
 
     private val hasMultipleImages: Boolean = set.hasMultipleImages()
-
-    /** Returns true if links are mostly images. Set upon initialization and never updated.  */
-    fun areMostlyImages(): Boolean {
-        return isMostlyImages
-    }
 
     /**  Has over the minimum num images. */
     fun hasMultipleImages(): Boolean {
