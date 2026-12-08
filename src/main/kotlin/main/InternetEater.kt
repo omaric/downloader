@@ -39,31 +39,31 @@ class InternetEater private constructor(
      * TODO (NOW): Set automated to be the default page type!
      */
     enum class PageType {
-        /** A web page that contains a bunch of images, no getLinks. Type 1 (unavailable) */
+        /** Use intelligence (not gen AI) to download. Type 1. */
+        AUTOMATED,
+
+        /**
+         * A page that has image getLinks to image getLinks (matching a certain string) until we get to a
+         * thumbnail page. Format:
+         *
+         * {link} 2 thumb 26601
+         */
+        RABBIT_HOLE,
+
+        /** A web page that contains a bunch of images, no getLinks. Type 3 (unavailable) */
         PAGE_OF_IMAGES,
 
         /**
-         *  A web page that contains a bunch of small images that link to larger images. Type 2.
+         *  A web page that contains a bunch of small images that link to larger images. Type 4.
          * (unavailable)
          */
         THUMBNAIL_PAGE,
 
         /**
          * A web page that contains a bunch of small images that link to another web page containing the
-         * larger images. (unavailable)
+         * larger images. Type 5 (unavailable)
          */
-        THUMBNAILS_TO_HTML_PAGE,
-
-        /**
-         * A page that has image getLinks to image getLinks (matching a certain string) until we get to a
-         * thumbnail page. Format:
-         *
-         * {link} 4 thumb 26601
-         */
-        RABBIT_HOLE,
-
-        /**  Use intelligence (not gen AI) to download.  */
-        AUTOMATED;
+        THUMBNAILS_TO_HTML_PAGE;
 
 
         companion object {
@@ -82,6 +82,28 @@ class InternetEater private constructor(
     init {
         staticInit()
     }
+
+    /** Constructor for AutomatedHandler  */
+    internal constructor(auto: AutomatedHandler) : this(
+        auto.origUrl,
+        PageType.AUTOMATED,
+        null,
+        null,
+        null,
+        auto.downloader,
+        auto
+    )
+
+    /** Constructor for Rabbit hole handler  */
+    internal constructor(urlString: String, downloader: Downloader, rhh: RabbitHoleHandler) : this(
+        urlString,
+        PageType.RABBIT_HOLE,
+        null,
+        null,
+        rhh,
+        downloader,
+        null
+    )
 
     /** Constructor for pages of images or thumb pages.  */
     internal constructor(urlString: String, pageType: PageType) : this(
@@ -102,27 +124,6 @@ class InternetEater private constructor(
     ) : this(
         urlString, PageType.THUMBNAILS_TO_HTML_PAGE, thumbLinkPattern, imgSrcPattern, null,
         createDownloader(), null
-    )
-
-    /** Constructor for Rabbit hole handler  */
-    internal constructor(urlString: String, downloader: Downloader, rhh: RabbitHoleHandler) : this(
-        urlString,
-        PageType.RABBIT_HOLE,
-        null,
-        null,
-        rhh,
-        downloader,
-        null
-    )
-
-    internal constructor(auto: AutomatedHandler) : this(
-        auto.origUrl,
-        PageType.AUTOMATED,
-        null,
-        null,
-        null,
-        auto.downloader,
-        auto
     )
 
     /**
@@ -153,7 +154,7 @@ class InternetEater private constructor(
         private var downloadIndexHtml: Boolean = false
 
         /** Convert HTTPS to HTTP. Useful on some sites. -t  */
-//        private var terminateSsl: Boolean = false
+        // terminateSsl is now handled in ResourceOpener, so this is just a flag for the user to see.
 
         /** Don't actually download anything. Use -n or --dry_run. Doesn't download index.html.  */
         private var dryRun: Boolean = false

@@ -31,7 +31,6 @@ class NonThumbStrat(private val images: MutableList<String>) : Solution.FindImag
             ResourceOpener.getReaderForLink(origUrl).use { reader ->
                 log.atInfo().log("Finding large images...")
                 // Get all links surrounding an image (thumbLinks)
-                // TODO move these utils to one class?
                 images = getImagesOnPage(origUrl)
                 if (images.isEmpty()) {
                     return NO_IMAGES
@@ -53,7 +52,7 @@ class NonThumbStrat(private val images: MutableList<String>) : Solution.FindImag
             }
 
             // Make sure at least 5 getLinks
-            // TODO: TIE THIS TO MIN GALLERY SIZE IN COUNTABLE PATH SET
+            // TODO (later): TIE THIS TO MIN GALLERY SIZE IN COUNTABLE PATH SET
             if (pageOLinks.size() < 5) {
                 log.atWarning()
                     .log(String.format("Not many images (%d).", pageOLinks.size()))

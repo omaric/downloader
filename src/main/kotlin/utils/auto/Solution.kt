@@ -2,7 +2,6 @@ package utils.auto
 
 import java.io.IOException
 
-// TODO (nice to have): Use URI instead of String for URLs.
 class Solution {
     var findImageStrategy: FindImageStrategy? = null
     var downloadStrategy: DownloadStrategy? = null

@@ -6,6 +6,8 @@ and save the images.
 
 
 The primary and recommended mode is **AUTOMATED** mode. It uses intelligent page, link, and image selection rather than requiring a fixed page layout from the user.
+
+It is more of a proof of concept than a killer app.
 ## Building
 Build the project with Maven:
 ```sh
@@ -14,11 +16,11 @@ mvn package
 Then run `main.InternetEater` from an IDE or with a Kotlin/Java executable launch configuration.
 ## Usage
 ```text
-[options] <gallery-url> 5
+[options] <gallery-url> 1
 ```
-Page type `5` selects **AUTOMATED** mode. For example:
+Page type `1` selects **AUTOMATED** mode. For example:
 ```text
--n https://example.com/gallery 5
+-n https://example.com/gallery 1
 ```
 Options must appear before the URL and page-type arguments.
 ## Command-line options
@@ -31,29 +33,32 @@ Options must appear before the URL and page-type arguments.
 | `-c` | `--reject-invalid-certs` | Enable TLS certificate validation (default: accepts all certificates). |
 Options may be combined:
 ```text
--n -t https://example.com/gallery 5
+-n -t https://example.com/gallery 1
 ```
-## Automated mode
-Use page type `5` for automated gallery downloading:
+Options may also be placed after the URL and page-type arguments:
 ```text
-<gallery-url> 5
+https://example.com/gallery 1 -n -t
+```
+
+## Automated mode
+Use page type `1` for automated gallery downloading:
+```text
+<gallery-url> 1
 ```
 For example:
 ```text
-https://example.com/gallery 5
+https://example.com/gallery 1
 ```
 The automated handler creates a downloader that skips files that already exist.
 ## Other page types
 The command-line interface also defines older page-layout modes. These modes are not known to work reliably with current sites and are therefore not the recommended interface.
 | Page type | Description |
 |---|---|
-| `1` | Page of images — legacy support, reliability uncertain |
-| `2` | Thumbnail page — legacy support, reliability uncertain |
-| `3` | Thumbnails linking to HTML pages — legacy support, reliability uncertain |
-| `4` | Rabbit hole — legacy support, reliability uncertain |
-| `5` | **AUTOMATED — recommended mode** |
-## Interactive use
-If no arguments are supplied, `InternetEater` prompts for a URL and page type. Select page type `5` for automated mode.
+| `1` | **AUTOMATED — recommended mode** |
+| `2` | Rabbit hole — legacy support, reliability uncertain |
+| `3` | Page of images — legacy support, reliability uncertain |
+| `4` | Thumbnail page — legacy support, reliability uncertain |
+| `5` | Thumbnails linking to HTML pages — legacy support, reliability uncertain |
 ## Output
 The downloader waits for active download work to finish before printing `Done.` Downloads may include image files and, when enabled, a saved copy of the initial page.
 
