@@ -3,7 +3,7 @@ package utils
 import java.net.URI
 import java.util.Locale
 
-/** Returns the last number in a string, or an empty string. */
+/** Returns the last number in a string, or an empty string. Unused. */
 fun getLastNumberInString(str: String): String {
     for (to in str.length - 1 downTo 0) {
         if (Character.isDigit(str[to])) {
@@ -20,7 +20,11 @@ fun getLastNumberInString(str: String): String {
 /** Checks whether a URI has an image extension. */
 fun URI.isImage(): Boolean {
     val path = this.path.lowercase(Locale.getDefault())
-    return path.endsWith(".png") || path.endsWith(".jpeg") || path.endsWith(".jpg") ||
-        path.endsWith(".gif") || path.endsWith(".webp")
+    return path.isImage()
 }
 
+/** Checks whether a String has an image extension. */
+fun String.isImage(): Boolean {
+    return this.endsWith(".png") || this.endsWith(".jpeg") || this.endsWith(".jpg") ||
+        this.endsWith(".gif") || this.endsWith(".webp")
+}
