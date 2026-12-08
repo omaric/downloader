@@ -2,12 +2,11 @@ package utils.auto.collect
 
 import utils.auto.getDepth
 import utils.isImage
-import java.net.URI
 
 /**
  * Unique links with helpers for classifying image galleries. Discards duplicate links by using Set.
  */
-class LinkSet(links: MutableList<URI>) : HashSet<URI>(links) {
+class LinkSet(links: MutableList<String>) : HashSet<String>(links) {
     /** Number of links that are to images, as opposed to HTML pages. */
     internal val numImages: Int = getNumImages()
 
@@ -55,7 +54,7 @@ class LinkSet(links: MutableList<URI>) : HashSet<URI>(links) {
     }
 
 
-    fun getLinks(): MutableList<URI> {
+    fun getLinks(): MutableList<String> {
         return this.toMutableList()
     }
 }

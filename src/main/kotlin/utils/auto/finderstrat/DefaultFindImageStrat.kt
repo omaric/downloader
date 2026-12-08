@@ -10,17 +10,16 @@ import utils.auto.findOnSameDomain
 import utils.auto.findOnSameServer
 import utils.auto.finderstrat.NoImages.Companion.NO_IMAGES
 import java.io.IOException
-import java.net.URI
 import java.net.URISyntaxException
 
 /**
  * Returns either a list of images or a list of paths. If paths, each path should lead to an
  * image.
  */
-class DefaultFindImageStrat(private val images: MutableList<URI>) :
+class DefaultFindImageStrat(private val images: MutableList<String>) :
     Solution.FindImageStrategy {
 
-    override fun getList(): MutableList<URI> {
+    override fun getList(): MutableList<String> {
         return images
     }
 
@@ -43,7 +42,7 @@ class DefaultFindImageStrat(private val images: MutableList<URI>) :
             // Absolutify
             val absLinks = absolutify(thumbLinks, origUrl)
             // Remove ones from other servers
-            var thumbUris: MutableList<URI> = findOnSameServer(origUrl, absLinks)
+            var thumbUris: MutableList<String> = findOnSameServer(origUrl, absLinks)
             if (thumbUris.isEmpty()) {
                 thumbUris = findOnSameDomain(origUrl, absLinks)
             }

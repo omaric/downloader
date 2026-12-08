@@ -11,7 +11,6 @@ import utils.auto.finderstrat.DefaultFindImageStrat
 import utils.auto.finderstrat.NoImages
 import utils.auto.nextpagestrat.ArrowNextPageStrat.Companion.tryArrowNextPageStrat
 import java.io.IOException
-import java.net.URI
 import java.net.URISyntaxException
 
 /** Main class for our Automated Handler. Uses "AI" to determine what we want to download.  */
@@ -46,13 +45,13 @@ class AutomatedHandler(
         }
         // Download one to see the best way to download
         val firstThumbLink = thumbLinks.removeFirst()
-        val dlStrat = findDownloadSolution(firstThumbLink.toString())
+        val dlStrat = findDownloadSolution(firstThumbLink)
         if (dlStrat == null) {
             logger.atInfo().log("Couldn't find how to download images from list of thumbs.")
             return
         }
         // Now use that strategy for the rest of them
-        dlStrat.downloadAll(thumbLinks.map { it.toString() }.toMutableList())
+        dlStrat.downloadAll(thumbLinks)
 
         // next page strat goes here
     }

@@ -24,7 +24,7 @@ private val log: FluentLogger = FluentLogger.forEnclosingClass()
  * Takes a list of URLs and sees if the vast majority are direct images vs paths to pages.
  * Remove paths that don't have the same depth. Returns empty page if no links.
  */
-fun collapseOnSamePath(links: MutableList<URI>): PageOLinks {
+fun collapseOnSamePath(links: MutableList<String>): PageOLinks {
     val linkPage = PageOLinks(links)
 
     // First see if there are enough to make an assessment
@@ -55,8 +55,9 @@ fun collapseOnSamePath(links: MutableList<URI>): PageOLinks {
  * @return a non-null list
  */
 @Throws(URISyntaxException::class)
-fun findOnSameServer(origUrl: String, links: List<String>): MutableList<URI> {
-    val sameServerLinks: MutableList<URI> = ArrayList(links.size)
+fun findOnSameServer(origUrl: String, links: List<String>): MutableList<String> {
+    val sameServerLinks = ArrayList<String>(links.size)
+    val originalUri = URI(origUrl)
     for (link in links) {
         val uri = try {
             URI(link)
@@ -64,8 +65,8 @@ fun findOnSameServer(origUrl: String, links: List<String>): MutableList<URI> {
             log.atInfo().log("Invalid URI: %s", link)
             continue
         }
-        if (isSameServer(URI(origUrl), uri) && !uri.isSamePage()) {
-            sameServerLinks.add(uri)
+        if (isSameServer(originalUri, uri) && !uri.isSamePage()) {
+            sameServerLinks.add(link)
         }
     }
     return sameServerLinks
@@ -77,25 +78,26 @@ fun findOnSameServer(origUrl: String, links: List<String>): MutableList<URI> {
  * @param links a list of absolute links to images or image pages
  */
 @Throws(URISyntaxException::class)
-fun findOnSameDomain(origUrl: String, links: MutableList<String>): MutableList<URI> {
-    val sameServerLinks: MutableList<URI> = ArrayList(links.size)
+fun findOnSameDomain(origUrl: String, links: MutableList<String>): MutableList<String> {
+    val sameServerLinks = ArrayList<String>(links.size)
+    val originalUri = URI(origUrl)
     for (link in links) {
         val uri = URI(link)
-        if (isSameDomain(URI(origUrl), uri) && !uri.isSamePage()) {
-            sameServerLinks.add(uri)
+        if (isSameDomain(originalUri, uri) && !uri.isSamePage()) {
+            sameServerLinks.add(link)
         }
     }
     return sameServerLinks
 }
 
-fun discardLinksWithQueries(imgUris: MutableList<URI>): MutableList<URI> {
-    val noQuery: MutableList<URI> = ArrayList(imgUris.size)
-    for (img in imgUris) {
-        if (img.getQuery() == null) {
-            noQuery.add(img)
+fun discardLinksWithQueries(imageLinks: MutableList<String>): MutableList<String> {
+    val linksWithoutQueries = ArrayList<String>(imageLinks.size)
+    for (link in imageLinks) {
+        if (URI(link).query == null) {
+            linksWithoutQueries.add(link)
         }
     }
-    return noQuery
+    return linksWithoutQueries
 }
 
 /**
@@ -149,7 +151,7 @@ private fun URI.withScheme(scheme: String): URI {
 
 /** Is this the same server as [origUri]? Handles relative links. Different subdomains return false. */
 @Throws(URISyntaxException::class)
-fun isSameServer(origUri: URI, link: URI): Boolean {
+private fun isSameServer(origUri: URI, link: URI): Boolean {
     if (link.host == null) {
         return true
     }
@@ -159,7 +161,7 @@ fun isSameServer(origUri: URI, link: URI): Boolean {
 /**
  * Returns the bare domain (host without subdomain). If invalid, returns the full host string.
  */
-fun URI.bareDomain(): String? {
+private fun URI.bareDomain(): String? {
     if (host.indexOf('.') == host.lastIndexOf('.')) {
         return host
     }
@@ -181,7 +183,7 @@ fun isSameDomain(origUrl: URI, link: URI): Boolean {
 }
 
 /** Makes sure this link doesn't just point to this page. */
-fun URI.isSamePage(): Boolean = this.path == "/"
+private fun URI.isSamePage(): Boolean = this.path == "/"
 
 /**
  * Gets the domain, which includes the TLD and the SLD. Argument must only include a valid host.
@@ -208,7 +210,12 @@ private fun count(host: String, c: Char): Long =
  * Behavior for an empty path is undefined (currently returns 1).
  */
 fun getDepth(uri: URI): Int {
-    var path = uri.path
+    return getDepth(uri.path)
+}
+
+/** Gets path depth from a URL string while ignoring its authority, query, and fragment. */
+fun getDepth(url: String): Int {
+    var path = URI(url).path
     while (path.startsWith("/")) {
         path = path.substring(1)
     }

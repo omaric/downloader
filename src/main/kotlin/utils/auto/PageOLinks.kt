@@ -2,12 +2,11 @@ package utils.auto
 
 import utils.auto.collect.LinkSet
 import utils.isImage
-import java.net.URI
 
 /**
  * Ordered list of getLinks and operations on them.
  */
-class PageOLinks(links: MutableList<URI>) {
+class PageOLinks(links: MutableList<String>) {
     private val set: LinkSet = LinkSet(links)
 
     /** Returns true if links are mostly images. Was used, now unused. */
@@ -17,10 +16,10 @@ class PageOLinks(links: MutableList<URI>) {
     fun hasLotsOfImages(minimum: Int): Boolean = set.hasMoreThanThisNumOfImages(minimum)
 
     fun removeNonImages() {
-        val toRemove: MutableSet<URI?> = HashSet()
-        for (uri in set) {
-            if (!uri.isImage()) {
-                toRemove.add(uri)
+        val toRemove: MutableSet<String> = HashSet()
+        for (link in set) {
+            if (!link.isImage()) {
+                toRemove.add(link)
             }
         }
         set.removeAll(toRemove)
@@ -28,16 +27,16 @@ class PageOLinks(links: MutableList<URI>) {
 
     /** Removes images.  */
     fun removeImages() {
-        val toRemove: MutableSet<URI?> = HashSet()
-        for (uri in set) {
-            if (uri.isImage()) {
-                toRemove.add(uri)
+        val toRemove: MutableSet<String> = HashSet()
+        for (link in set) {
+            if (link.isImage()) {
+                toRemove.add(link)
             }
         }
         set.removeAll(toRemove)
     }
 
-    fun getLinks(): MutableList<URI> = set.getLinks()
+    fun getLinks(): MutableList<String> = set.getLinks()
 
     /**
      * Finds the average depth of links and remove any that don't fit
@@ -47,10 +46,10 @@ class PageOLinks(links: MutableList<URI>) {
         if (mostFrequentDepth == -1) {
             return
         }
-        val toRemove: MutableSet<URI?> = HashSet()
-        for (uri in set) {
-            if (getDepth(uri) != mostFrequentDepth) {
-                toRemove.add(uri)
+        val toRemove: MutableSet<String> = HashSet()
+        for (link in set) {
+            if (getDepth(link) != mostFrequentDepth) {
+                toRemove.add(link)
             }
         }
         set.removeAll(toRemove)

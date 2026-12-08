@@ -12,15 +12,14 @@ import utils.auto.findOnSameDomain
 import utils.auto.findOnSameServer
 import utils.auto.finderstrat.NoImages.Companion.NO_IMAGES
 import java.io.IOException
-import java.net.URI
 import java.net.URISyntaxException
 
 /**
  * A strategy for finding JS-enabled thumbnails. Looks for any large images on the page without
  * links. i.e. Imgur stores image in full size, resizing using JS.
  */
-class NonThumbStrat(private val images: MutableList<URI>) : Solution.FindImageStrategy {
-    override fun getList(): MutableList<URI> = images
+class NonThumbStrat(private val images: MutableList<String>) : Solution.FindImageStrategy {
+    override fun getList(): MutableList<String> = images
 
     companion object {
         val log: FluentLogger = FluentLogger.forEnclosingClass()
@@ -41,14 +40,14 @@ class NonThumbStrat(private val images: MutableList<URI>) : Solution.FindImageSt
             // Absolutify
             val absLinks = absolutify(images, origUrl)
             // Remove ones from other servers
-            var imgUris: MutableList<URI> = findOnSameServer(origUrl, absLinks)
-            if (imgUris.isEmpty()) {
-                imgUris = findOnSameDomain(origUrl, absLinks)
+            var imageLinksOnHost: MutableList<String> = findOnSameServer(origUrl, absLinks)
+            if (imageLinksOnHost.isEmpty()) {
+                imageLinksOnHost = findOnSameDomain(origUrl, absLinks)
             }
-            val noQueryUris = discardLinksWithQueries(imgUris)
+            val linksWithoutQueries = discardLinksWithQueries(imageLinksOnHost)
 
             // Make sure all same path type and depth
-            val pageOLinks: PageOLinks = collapseOnSamePath(noQueryUris)
+            val pageOLinks: PageOLinks = collapseOnSamePath(linksWithoutQueries)
             if (pageOLinks.isEmpty()) {
                 return NO_IMAGES
             }
