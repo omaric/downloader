@@ -24,6 +24,7 @@ class DefaultFindImageStrat(private val images: MutableList<String>) :
     }
 
     companion object {
+        private const val MINIMUM_IMAGE_WARNING = 5
         private val log: FluentLogger = FluentLogger.forEnclosingClass()
 
         /** never returns null  */
@@ -53,8 +54,7 @@ class DefaultFindImageStrat(private val images: MutableList<String>) :
             }
 
             // Make sure at least 5 getLinks
-            // TODO: TIE THIS TO MIN GALLERY SIZE IN COUNTABLE PATH SET
-            if (pageOLinks.size() < 5) {
+            if (pageOLinks.size() < MINIMUM_IMAGE_WARNING) {
                 log.atWarning()
                     .log(java.lang.String.format("Not many images (%d).", pageOLinks.size()))
             }
