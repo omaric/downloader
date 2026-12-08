@@ -17,14 +17,9 @@ fun getLastNumberInString(str: String): String {
     return ""
 }
 
-/** Checks whether a URI has an image extension. */
-fun URI.isImage(): Boolean {
-    val path = this.path.lowercase(Locale.getDefault())
-    return path.isImage()
-}
-
 /** Checks whether a String has an image extension. */
 fun String.isImage(): Boolean {
-    return this.endsWith(".png") || this.endsWith(".jpeg") || this.endsWith(".jpg") ||
-        this.endsWith(".gif") || this.endsWith(".webp")
+    val path = this.lowercase(Locale.ROOT)
+    return path.endsWith(".png") || path.endsWith(".jpeg") || path.endsWith(".jpg") ||
+        path.endsWith(".gif") || path.endsWith(".webp")
 }

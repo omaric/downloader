@@ -14,9 +14,11 @@ class UtilsTest {
         assertTrue("https://example.com/image.jpg".isImage())
         assertTrue("https://example.com/image.gif".isImage())
         assertTrue("https://example.com/image.webp".isImage())
+        assertTrue("https://example.com/IMAGE.JPG".isImage())
 
         assertFalse("https://example.com/image.txt".isImage())
         assertFalse("https://example.com/image.pdf".isImage())
+        assertFalse("https://example.com/image.jpg.txt".isImage())
     }
 
     @Test
