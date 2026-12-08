@@ -36,7 +36,7 @@ class DirectImageStrat private constructor(d: Downloader, private val origUrl: S
             }
 
             // Download it
-            val absImage: String = absolutify(page, origUrl!!)
+            val absImage: String = absolutify(page.toString(), origUrl!!)
             downloader.getIt(absImage)
 
             return DirectImageStrat(downloader, origUrl)

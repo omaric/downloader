@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import utils.auto.absolutify
-import java.net.URI
 
 class UtilsTest {
     @Test
@@ -21,9 +20,9 @@ class UtilsTest {
     }
 
     @Test
-    fun `absolutifies URI without losing authority or escaped path`() {
+    fun `absolutifies String without losing authority or escaped path`() {
         val result = absolutify(
-            URI("../image%20one.jpg?size=large"),
+            "../image%20one.jpg?size=large",
             "https://example.com:8443/gallery/page.html",
             terminateSSL = false,
         )
@@ -32,9 +31,9 @@ class UtilsTest {
     }
 
     @Test
-    fun `absolutifies network path URI using base scheme`() {
+    fun `absolutifies network path String using base scheme`() {
         val result = absolutify(
-            URI("//cdn.example.com/image.jpg"),
+            "//cdn.example.com/image.jpg",
             "https://example.com/gallery",
             terminateSSL = false,
         )
@@ -45,7 +44,7 @@ class UtilsTest {
     @Test
     fun `converts resolved HTTPS URI to HTTP when requested`() {
         val result = absolutify(
-            URI("/https-image.jpg?next=https://cdn.example.com/image.jpg"),
+            "/https-image.jpg?next=https://cdn.example.com/image.jpg",
             "https://example.com:8443/https-gallery",
             terminateSSL = true,
         )

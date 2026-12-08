@@ -98,16 +98,11 @@ fun discardLinksWithQueries(imgUris: MutableList<URI>): MutableList<URI> {
     return noQuery
 }
 
-/* temp string versions */
-fun absolutify(maybePartialUrl: String, urlWithHost: String): String {
-    return absolutify(URI(maybePartialUrl), urlWithHost)
-}
-
 /**
  * Returns an absolute URL for [maybePartialUrl] relative to [urlWithHost].
  * Handles absolute URLs and optionally converts HTTPS to HTTP.
  */
-fun absolutify(maybePartialUrl: URI, urlWithHost: String): String {
+fun absolutify(maybePartialUrl: String, urlWithHost: String): String {
     return absolutify(maybePartialUrl, urlWithHost, InternetEater.terminateSsl)
 }
 
@@ -116,11 +111,12 @@ fun absolutify(
     maybePartialUrls: List<String>,
     fullUrl: String,
 ): MutableList<String> =
-    maybePartialUrls.map { partial -> absolutify(partial, fullUrl) }.toMutableList()
+    maybePartialUrls.map { partial -> absolutify(partial, fullUrl, InternetEater.terminateSsl) }
+        .toMutableList()
 
 /** Visible for testing. */
-fun absolutify(
-    maybePartialUrl: URI,
+internal fun absolutify(
+    maybePartialUrl: String,
     urlWithHost: String,
     terminateSSL: Boolean
 ): String {
@@ -144,6 +140,7 @@ fun absolutify(
     return resultUri.toString()
 }
 
+/** Returns a brand new URI with the scheme replaced. */
 private fun URI.withScheme(scheme: String): URI {
     val uriString = toString()
     val schemeEnd = uriString.indexOf(':')
