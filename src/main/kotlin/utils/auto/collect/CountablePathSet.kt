@@ -9,7 +9,7 @@ import java.net.URI
  */
 class CountablePathSet(links: MutableList<URI>) : HashSet<URI>(links) {
     /** Number of paths that are images, as opposed to HTML pages. */
-    val numImages: Int = getNumImages()
+    internal val numImages: Int = getNumImages()
 
     private fun getNumImages(): Int {
         var count = 0
