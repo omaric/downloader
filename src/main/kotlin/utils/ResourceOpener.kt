@@ -92,7 +92,9 @@ object ResourceOpener {
             val len: String = response.header("Content-Length", "-1")!!
             return if (len == "-1") {
                 downloadToGetLength(uri)
-            } else len.toLong()
+            } else {
+                len.toLong()
+            }
         }
     }
 
