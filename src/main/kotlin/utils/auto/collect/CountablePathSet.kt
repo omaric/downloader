@@ -8,19 +8,17 @@ import java.net.URI
  * Unique paths with helpers for classifying image galleries. Ignores duplicate links by using set.
  */
 class CountablePathSet(links: MutableList<URI>) : HashSet<URI>(links) {
-    /**
-     * Path is either going to be images or HTML pages.
-     */
-    var numImages: Int? = null
+    /** Number of paths that are images, as opposed to HTML pages. */
+    val numImages: Int = getNumImages()
 
-    init {
-        var localNumImages = 0
+    private fun getNumImages(): Int {
+        var count = 0
         for (link in this) {
             if (link.isImage()) {
-                localNumImages++
+                count++
             }
         }
-        this.numImages = localNumImages
+        return count
     }
 
     /**
@@ -35,14 +33,12 @@ class CountablePathSet(links: MutableList<URI>) : HashSet<URI>(links) {
         if (this.size == 1) {
             return numImages == 1
         }
-        return numImages!! >= (this.size / 2)
+        return numImages >= (this.size / 2)
     }
 
     /** Returns true if there are at least MINIMUM_IMAGES images vs pages. */
     fun hasMoreThanThisNumOfImages(minimum: Int): Boolean {
-        require(numImages != null)
-        // numImages is a var, so we need a null check again
-        return numImages!! >= minimum
+        return numImages >= minimum
     }
 
     /**
@@ -55,8 +51,7 @@ class CountablePathSet(links: MutableList<URI>) : HashSet<URI>(links) {
             .groupingBy { it }
             .eachCount()
         // maxByOrNull returns the maximum value in the map and our key is the depth
-        return depthCounts.maxByOrNull { it.value }?.key
-            ?: -1
+        return depthCounts.maxByOrNull { it.value }?.key ?: -1
     }
 
 
