@@ -2,7 +2,9 @@ package utils.auto
 
 import com.google.common.flogger.FluentLogger
 import main.Downloader
-import utils.auto.Solution.*
+import utils.auto.Solution.DownloadStrategy
+import utils.auto.Solution.FindImageStrategy
+import utils.auto.Solution.NextPageStrategy
 import utils.auto.dlstrat.BiggestImagePatternStrat.Companion.tryBiggestImagePatternStrat
 import utils.auto.dlstrat.DirectImageStrat.Companion.tryDirectImageStrat
 import utils.auto.dlstrat.LongestUrlStrat.Companion.tryLongestUrlStrat

@@ -31,8 +31,10 @@ class Downloader(
     private val overwriteFiles: OverwriteFiles,
     private val downloadIndexHtml: Boolean,
     private val isSingleThreaded: Boolean = false,
+    private val dryRun: Boolean = false,
 ) {
 
+    private var indexDownloader: Downloader? = null
     enum class ErrValue {
         OK,
         BAD_URL,
@@ -82,7 +84,9 @@ class Downloader(
     fun getIndexIfEnabled(urlString: String) {
         if (downloadIndexHtml) {
             if (indexDownloader == null) {
-                indexDownloader = createIndexDownloader(isSingleThreaded)
+                indexDownloader = createIndexDownloader(
+                    isSingleThreaded,
+                )
             }
             indexDownloader!!.getIt(urlString)
         }
@@ -148,7 +152,7 @@ class Downloader(
         //    }
 
         // Exit if dry run
-        if (InternetEater.dryRun) {
+        if (dryRun) {
             log.atInfo().log("Finished downloading $url")
             return ErrValue.OK
         }
@@ -257,19 +261,14 @@ class Downloader(
         /** Could be useful for getLinks with the same name, but different paths.  */
         private val alreadyDownloaded: Hashtable<String, String> = Hashtable<String, String>()
 
-        /**
-         * Creates a new Downloader just for downloading indices. Always overwrites. Uses single-thread mode iff the
-         * creator does.
-         */
-        private fun createIndexDownloader(isSingleThreaded: Boolean) =
-            Downloader(OverwriteFiles.OVERWRITE, true, isSingleThreaded)
-
-        /**
-         * A singleton just for downloading indices.
-         *
-         * A Kotlin `object` doesn't work well for creating an instance of a class from within that class.
-         */
-        private var indexDownloader: Downloader? = null
+        /** Creates a downloader for index pages using the same network settings as its parent. */
+        private fun createIndexDownloader(
+            isSingleThreaded: Boolean,
+        ) = Downloader(
+            OverwriteFiles.OVERWRITE,
+            true,
+            isSingleThreaded,
+        )
 
         /**
          * Opens or creates a file, depending on the OverwriteFiles setting. Synchronized across all

@@ -1,9 +1,8 @@
 package utils.rabbit
 
 import main.Downloader
-import main.InternetEater
 import utils.HtmlReader
-import utils.ResourceOpener.getReaderForLink
+import utils.ResourceOpener
 import utils.auto.absolutify
 import java.io.IOException
 import java.util.LinkedList
@@ -264,6 +263,11 @@ class RabbitHoleHandler {
         handle(commands, absNextPage)
     }
 
+    private fun newPage(absoluteUrl: String): HtmlReader {
+        println("Going to : $absoluteUrl")
+        return ResourceOpener.getReaderForLink(absoluteUrl)
+    }
+
     companion object {
         /**
          * Removes commands as we convert them from strings to commands and put them in the queue.
@@ -316,14 +320,5 @@ class RabbitHoleHandler {
             return CommandTrio(c, specifier, findAll)
         }
 
-        /**
-         * Returns a reader to the page at the given absoluteUrl and logs. Doesn't return null, but can
-         * throw.
-         */
-        @Throws(IOException::class)
-        fun newPage(absoluteUrl: String): HtmlReader {
-            println("Going to : $absoluteUrl")
-            return getReaderForLink(absoluteUrl)
-        }
     }
 }

@@ -6,7 +6,7 @@ import java.io.IOException
 
 class ArrowNextPageStrat(
     // Saves time by saving the initial next page
-    private var cachedNextPageUrl: String?
+    private var cachedNextPageUrl: String?,
 ) : Solution.NextPageStrategy {
     @Throws(IOException::class)
     override fun getNextPageUrl(url: String): String? {

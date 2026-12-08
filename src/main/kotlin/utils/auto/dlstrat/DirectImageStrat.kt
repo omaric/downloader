@@ -2,11 +2,10 @@ package utils.auto.dlstrat
 
 import com.google.common.flogger.FluentLogger
 import main.Downloader
-import utils.auto.absolutify
 import utils.auto.Solution
+import utils.auto.absolutify
 import utils.isImage
 import java.io.IOException
-import java.net.URI
 
 /** In this case, the links are just plain thumbnails and link directly to the image.  */
 class DirectImageStrat private constructor(d: Downloader, private val origUrl: String?) :

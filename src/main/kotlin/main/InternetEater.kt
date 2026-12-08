@@ -1,6 +1,7 @@
 package main
 
 import com.google.common.flogger.FluentLogger
+import utils.ResourceOpener
 import utils.auto.AutomatedHandler
 import utils.rabbit.RabbitHoleHandler
 import java.io.IOException
@@ -146,29 +147,23 @@ class InternetEater private constructor(
     companion object {
         val log: FluentLogger = FluentLogger.forEnclosingClass()
         /** Turns on single threaded downloading. Use -s.  */
-        var singleThreaded: Boolean = false
-            private set
-        // TODO Make function to always download with OverwriteFiles.
-        //   make static and thread safe
+        private var singleThreaded: Boolean = false
+
         /** Downloads pages that we visit. Use -d.  */
-        var downloadIndexHtml: Boolean = false
-            private set
+        private var downloadIndexHtml: Boolean = false
 
         /** Convert HTTPS to HTTP. Useful on some sites. -t  */
-        var terminateSsl: Boolean = false
-            private set
+//        private var terminateSsl: Boolean = false
 
         /** Don't actually download anything. Use -n or --dry_run. Doesn't download index.html.  */
-        var dryRun: Boolean = false
-            private set
+        private var dryRun: Boolean = false
 
         /** Reject invalid TLS certificates. Use -c; defaults to accepting all certificates. */
-        var rejectInvalidCerts: Boolean = false
-            private set
+        private var rejectInvalidCerts: Boolean = false
 
         private fun createDownloader(): Downloader {
             return Downloader(
-                Downloader.OverwriteFiles.SKIP_FILE, downloadIndexHtml, singleThreaded
+                Downloader.OverwriteFiles.SKIP_FILE, downloadIndexHtml, singleThreaded, dryRun
             )
         }
 
@@ -230,6 +225,7 @@ class InternetEater private constructor(
         private fun setFlagsAndReturnArgs(args: Array<String>): List<String> {
             val options = mutableListOf<String>()
             val argList = mutableListOf<String>()
+            var terminateSsl = false
             for (arg in args) {
                 when (arg) {
                     "-n", "--dry-run" -> {
@@ -269,6 +265,7 @@ class InternetEater private constructor(
             if (options.isNotEmpty()) {
                 log.atInfo().log("Options: " + options.joinToString(", "))
             }
+            ResourceOpener.configure(rejectInvalidCerts, terminateSsl)
             return argList
         }
 

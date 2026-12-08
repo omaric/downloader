@@ -2,8 +2,8 @@ package utils.auto.dlstrat
 
 import com.google.common.flogger.FluentLogger
 import main.Downloader
-import utils.auto.absolutify
 import utils.auto.Solution
+import utils.auto.absolutify
 import utils.auto.getImagesOnPage
 import java.io.IOException
 

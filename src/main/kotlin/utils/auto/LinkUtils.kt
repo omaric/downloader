@@ -1,7 +1,7 @@
 package utils.auto
 
 import com.google.common.flogger.FluentLogger
-import main.InternetEater
+import utils.ResourceOpener
 import java.net.MalformedURLException
 import java.net.URI
 import java.net.URISyntaxException
@@ -101,7 +101,7 @@ fun discardLinksWithQueries(imageLinks: MutableList<String>): MutableList<String
  * Handles absolute URLs and optionally converts HTTPS to HTTP.
  */
 fun absolutify(maybePartialUrl: String, urlWithHost: String): String {
-    return absolutify(maybePartialUrl, urlWithHost, InternetEater.terminateSsl)
+    return absolutify(maybePartialUrl, urlWithHost, ResourceOpener.terminateSsl)
 }
 
 /** Returns a brand new list of strings with each element absolutified. */
@@ -109,7 +109,7 @@ fun absolutify(
     maybePartialUrls: List<String>,
     fullUrl: String,
 ): MutableList<String> =
-    maybePartialUrls.map { partial -> absolutify(partial, fullUrl, InternetEater.terminateSsl) }
+    maybePartialUrls.map { partial -> absolutify(partial, fullUrl, ResourceOpener.terminateSsl) }
         .toMutableList()
 
 /** Visible for testing. */

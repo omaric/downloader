@@ -2,11 +2,10 @@ package utils.auto.dlstrat
 
 import com.google.common.flogger.FluentLogger
 import main.Downloader
-import main.InternetEater
 import utils.HtmlUtils
 import utils.ResourceOpener
-import utils.auto.absolutify
 import utils.auto.Solution
+import utils.auto.absolutify
 import java.io.IOException
 
 /** A strategy to download the second image on the page linked from a thumb, no matter what.  */

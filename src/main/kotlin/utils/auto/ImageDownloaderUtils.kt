@@ -1,7 +1,7 @@
 package utils.auto
 
 import utils.HtmlUtils.grabAttribute
-import utils.ResourceOpener.getReaderForLink
+import utils.ResourceOpener
 import java.io.IOException
 
 /** Utils for download strategies. */
@@ -9,7 +9,7 @@ import java.io.IOException
 /** Gets relative image sources from all images on the page. Never returns null.  */
 @Throws(IOException::class)
 fun getImagesOnPage(url: String): MutableList<String> {
-    getReaderForLink(url).use { reader -> // get all images on page
+    ResourceOpener.getReaderForLink(url).use { reader -> // get all images on page
         val relImages = mutableListOf<String>()
         var tag = reader.getNextImgTag()
         while (tag.isNotEmpty()) {

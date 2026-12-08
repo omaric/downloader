@@ -1,6 +1,5 @@
 package utils
 
-import main.InternetEater
 import okhttp3.CookieJar
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -18,20 +17,16 @@ import java.util.logging.Logger
 
 /** Opens HTTP resources, saving cookies. Also some methods open file resources.  */
 object ResourceOpener {
-    val CLIENT: OkHttpClient = client
-    private val client: OkHttpClient
-        get() {
-            val cookieJar: CookieJar = PersistentCookieStore()
-            return if (InternetEater.rejectInvalidCerts) {
-                OkHttpClient().newBuilder().cookieJar(cookieJar).build()
-            } else {
-                try {
-                    InsecureClient.getClient().newBuilder().cookieJar(cookieJar).build()
-                } catch (e: Exception) {
-                    throw RuntimeException(e)
-                }
-            }
-        }
+    @Volatile
+    private var client: OkHttpClient = createClient(rejectInvalidCerts = false)
+    @Volatile
+    var terminateSsl: Boolean = false
+        private set
+
+    fun configure(rejectInvalidCerts: Boolean, terminateSsl: Boolean) {
+        client = createClient(rejectInvalidCerts)
+        this.terminateSsl = terminateSsl
+    }
 
     /** Gets a GET Internet Response using OkHttp. Response and body guaranteed not to be null.  */
     @Throws(IOException::class)
@@ -47,7 +42,7 @@ object ResourceOpener {
     fun getInternetResource(url: String, headRequest: Boolean): Response {
         val builder: Request.Builder = Request.Builder().url(url)
         val request: Request = if (headRequest) builder.head().build() else builder.build()
-        return CLIENT.newCall(request).execute() // don't close yet.
+        return client.newCall(request).execute() // don't close yet.
     }
 
     /** Gets a reader to a file.  */
@@ -121,18 +116,27 @@ object ResourceOpener {
         )
     }
 
-    /**
-     * Close any closeable. Argument can be null.
-     */
+    /** Closes a resource quietly, logging failures because they can leave files incomplete. */
     fun closeQuietly(c: Closeable?) {
         if (c != null) {
             try {
                 c.close()
-            } catch (ex: IOException) {
-                // Don't know why this would ever happen, but log it because it could mean
-                // file wasn't written properly
+            } catch (_: IOException) {
                 Logger.getLogger(ResourceOpener::class.java.getName())
                     .log(Level.INFO, "Error closing {0}", c)
+            }
+        }
+    }
+
+    private fun createClient(rejectInvalidCerts: Boolean): OkHttpClient {
+        val cookieJar: CookieJar = PersistentCookieStore()
+        return if (rejectInvalidCerts) {
+            OkHttpClient.Builder().cookieJar(cookieJar).build()
+        } else {
+            try {
+                InsecureClient.getClient().newBuilder().cookieJar(cookieJar).build()
+            } catch (e: Exception) {
+                throw RuntimeException(e)
             }
         }
     }

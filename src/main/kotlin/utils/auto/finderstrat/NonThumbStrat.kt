@@ -7,10 +7,10 @@ import utils.auto.Solution
 import utils.auto.absolutify
 import utils.auto.collapseOnSamePath
 import utils.auto.discardLinksWithQueries
-import utils.auto.getImagesOnPage
 import utils.auto.findOnSameDomain
 import utils.auto.findOnSameServer
 import utils.auto.finderstrat.NoImages.Companion.NO_IMAGES
+import utils.auto.getImagesOnPage
 import java.io.IOException
 import java.net.URISyntaxException
 
