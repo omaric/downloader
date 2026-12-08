@@ -1,5 +1,6 @@
 package utils.auto.collect
 
+import utils.auto.getDepth
 import java.net.URI
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -49,5 +50,7 @@ class CollectionsTest {
         repeat(20) { linksList.add(URI("https://example.com/a")) }
 
         assertEquals(2, LinkSet(linksList).getMostFrequentDepth())
+        // Let's also make sure that we are measuring depth correctly
+        assertEquals(2, getDepth(URI("https://example.com/a/one")))
     }
 }
