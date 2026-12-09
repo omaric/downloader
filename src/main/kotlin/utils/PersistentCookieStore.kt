@@ -27,7 +27,11 @@ class PersistentCookieStore : CookieJar {
 
     /** Gets the host and scheme only of a URL.  */
     private fun hostAndSchemeOnly(httpUrl: HttpUrl): HttpUrl {
-        return httpUrl.newBuilder().scheme(httpUrl.scheme).host(httpUrl.host).build()
+        return httpUrl.newBuilder()
+            .scheme(httpUrl.scheme)
+            .host(httpUrl.host)
+            .encodedPath("/")
+            .build()
     }
 
     /** Clones a cookie but sets the path to "/".  */
