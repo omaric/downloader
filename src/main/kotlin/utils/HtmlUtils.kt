@@ -8,14 +8,13 @@ import java.util.regex.Pattern
 // TODO Test!!
 
 /**
- * Grab attribute, like id. Assumes quotes like attr="" or attr=''. attr must be in lower case.
+ * Grab attribute, like id. Assumes quotes like attr="" or attr=''. attr must be in lower case?
  * We want to capture the attr="value" in <tag attr="value" attr2='111' [></tag>/]>
  * regex: " ([\w]*=\"[^\"]*")| ([\w]*=\'[^']*')".
- * In Java String syntax that's " ([\\w]*=\\\"[^\\\"]*\")| ([\\w]*=\\'[^']*')"
  * If attribute missing, returns null.
  */
 fun grabAttribute(linkTag: String, attr: String): String? {
-    val attrValueRegex = " (\\w*=\\\"[^\\\"]*\")| (\\w*=\\'[^']*')"
+    val attrValueRegex = """(\w*="[^"]*")| (\w*='[^']*')"""
     val pattern = Pattern.compile(attrValueRegex)
     val matcher = pattern.matcher(linkTag)
     while (matcher.find()) {
