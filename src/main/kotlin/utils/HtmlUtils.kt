@@ -6,28 +6,6 @@ import java.util.regex.Pattern
 
 /** Utilities for reading HTML pages.  */
 // TODO Test!!
-/**
- * Gets the next open `a` tag that contains another tag. Returns the a tag and the next tag.
- * Could be moved to reader.
- */
-// visible for testing
-// currently unused
-@Throws(IOException::class)
-fun getNextOpenLinkWithAnotherTag(reader: HtmlReader): MutableList<String?>? {
-    val tag = reader.getNextOpenLinkTag()
-    if (tag.isEmpty()) {
-        return null
-    }
-    // It's a link. See if it's a thumbnail (image link).
-    val nextTag = reader.getNextTagInclCloseTags() // catch close link tags
-    if (nextTag.isEmpty()) {
-        return null
-    }
-    val toReturn: MutableList<String?> = ArrayList<String?>(2)
-    toReturn.add(tag)
-    toReturn.add(nextTag)
-    return toReturn
-}
 
 /**
  * Grab attribute, like id. Assumes quotes like attr="" or attr=''. attr must be in lower case.
