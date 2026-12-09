@@ -5,7 +5,6 @@ import java.util.*
 import java.util.regex.Pattern
 
 /** Utilities for reading HTML pages.  */
-// TODO Test!!
 
 /**
  * Grab attribute, like id. Assumes quotes like attr="" or attr=''. attr must be in lower case?
