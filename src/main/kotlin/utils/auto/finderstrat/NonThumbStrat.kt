@@ -23,6 +23,7 @@ class NonThumbStrat(private val images: MutableList<String>) : Solution.FindImag
 
     companion object {
         val log: FluentLogger = FluentLogger.forEnclosingClass()
+        private const val MINIMUM_IMAGE_WARNING = 5
 
         @Throws(IOException::class, URISyntaxException::class)
         fun findBigImages(origUrl: String): Solution.FindImageStrategy {
@@ -52,8 +53,7 @@ class NonThumbStrat(private val images: MutableList<String>) : Solution.FindImag
             }
 
             // Make sure at least 5 getLinks
-            // TODO (later): TIE THIS TO MIN GALLERY SIZE IN COUNTABLE PATH SET
-            if (pageOLinks.size() < 5) {
+            if (pageOLinks.size() < MINIMUM_IMAGE_WARNING) {
                 log.atWarning()
                     .log(String.format("Not many images (%d).", pageOLinks.size()))
             }
