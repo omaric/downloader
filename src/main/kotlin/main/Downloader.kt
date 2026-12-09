@@ -25,7 +25,6 @@ import javax.net.ssl.SSLHandshakeException
 /**
  * Async class for downloading things. After downloading, callers should wait for coroutines to
  * die, or the program will quit prematurely.
- * TODO Test
  */
 class Downloader(
     private val overwriteFiles: OverwriteFiles,
@@ -142,7 +141,7 @@ class Downloader(
     }
 
     /** Get one thing. This method could still be broken up further.   */
-    private fun download(connection: InternetResource): ErrValue {
+    internal fun download(connection: InternetResource): ErrValue {
         val url: String = connection.url
 
         // This could prevent double downloads if you replace false with a flag. Right now we usually
