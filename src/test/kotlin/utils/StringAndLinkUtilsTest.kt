@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import utils.auto.absolutify
 
-class UtilsTest {
+class StringAndLinkUtilsTest {
+    // STRINGUTILS TESTS
     @Test
     fun isImage() {
         assertTrue("https://example.com/image.png".isImage())
