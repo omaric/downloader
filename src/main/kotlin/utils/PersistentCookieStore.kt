@@ -15,7 +15,6 @@ class PersistentCookieStore : CookieJar {
 
     /** Saves cookies for a URL, making sure to set the path. Overwrites existing.  */
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
-        // TODO test this
         val baseUrl = hostAndSchemeOnly(url)
         val newList: MutableList<Cookie> = mutableListOf()
         for (c in cookies) {
