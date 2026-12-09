@@ -20,7 +20,7 @@ class HtmlReader internal constructor(charReader: Reader) : Closeable {
     @Throws(IOException::class)
     fun getNextOpenLinkTag(): String {
         var tag = getNextTag(false)
-        while (tag.isNotEmpty() && !HtmlUtils.readTagTitle(tag).equals("a", true)) {
+        while (tag.isNotEmpty() && !readTagTitle(tag).equals("a", true)) {
             tag = getNextTag(false)
         }
         return tag // may be empty
@@ -47,7 +47,7 @@ class HtmlReader internal constructor(charReader: Reader) : Closeable {
     @Throws(IOException::class)
     fun getNextImgTag(): String {
         var tag = getNextTag(false)
-        while (tag.isNotEmpty() && !HtmlUtils.readTagTitle(tag).equals("img", true)) {
+        while (tag.isNotEmpty() && !readTagTitle(tag).equals("img", true)) {
             tag = getNextTag(false)
         }
         return tag // may be empty
@@ -121,7 +121,7 @@ class HtmlReader internal constructor(charReader: Reader) : Closeable {
         // Maybe the orig has a query
         val origQuery = origUrl.indexOf('?')
         while ((this.getNextOpenLinkTag().also { tag = it }).isNotEmpty()) {
-            val link: String = HtmlUtils.grabHrefFromLinkTag(tag) ?: continue
+            val link: String = grabHrefFromLinkTag(tag) ?: continue
             val query = link.indexOf('?')
             if (query == -1) {
                 // Not a query
@@ -150,10 +150,10 @@ class HtmlReader internal constructor(charReader: Reader) : Closeable {
         var wholeLink: String
 
         while ((this.getNextWholeLink().also { wholeLink = it }).isNotEmpty()) {
-            val innerHtml: String? = HtmlUtils.grabInnerHtmlFromWholeLink(wholeLink)
+            val innerHtml: String? = grabInnerHtmlFromWholeLink(wholeLink)
             if (innerHtml != null && (innerHtml == "&gt;" || innerHtml == ">")) {
                 // get link
-                return HtmlUtils.grabHrefFromLinkTag(wholeLink)?.ifEmpty { null }
+                return grabHrefFromLinkTag(wholeLink)?.ifEmpty { null }
             }
         }
 

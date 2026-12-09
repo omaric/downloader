@@ -1,6 +1,6 @@
 package utils.auto
 
-import utils.HtmlUtils.grabAttribute
+import utils.grabAttribute
 import utils.ResourceOpener
 import java.io.IOException
 

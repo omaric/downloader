@@ -1,15 +1,15 @@
 package utils.rabbit
 
 import utils.HtmlReader
-import utils.HtmlUtils.grabAttribute
-import utils.HtmlUtils.grabHrefFromLinkTag
-import utils.HtmlUtils.grabInnerHtmlFromWholeLink
-import utils.HtmlUtils.readTagTitle
+import utils.grabAttribute
+import utils.grabHrefFromLinkTag
+import utils.grabInnerHtmlFromWholeLink
+import utils.readTagTitle
 import utils.ResourceOpener.closeQuietly
 import java.io.IOException
 
 /** Utility class for RabbitHoleHandler.
- * TODO Add tests  */
+ * TODO Fix and add tests  */
 object RabbitHoleHelper {
     /**
      * Returns the (possibly partial) link on the given page that matches the specifier, or empty.

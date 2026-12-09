@@ -2,7 +2,7 @@ package utils.auto.dlstrat
 
 import com.google.common.flogger.FluentLogger
 import main.Downloader
-import utils.HtmlUtils
+import utils.grabAttribute
 import utils.ResourceOpener
 import utils.auto.Solution
 import utils.auto.absolutify
@@ -38,7 +38,7 @@ class SecondImageStrat private constructor(private val downloader: Downloader, p
             }
 
             if (tag.isNotEmpty()) {
-                val link: String? = HtmlUtils.grabAttribute(tag, "src")
+                val link: String? = grabAttribute(tag, "src")
                 // Make absolute
                 val absLink: String? = absolutify(link!!, origUrl!!)
                 downloader.getIt(absLink)

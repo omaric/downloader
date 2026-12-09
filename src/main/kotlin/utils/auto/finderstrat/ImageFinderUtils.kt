@@ -1,10 +1,10 @@
 package utils.auto.finderstrat
 
 import utils.HtmlReader
-import utils.HtmlUtils.grabHrefFromLinkTag
-import utils.HtmlUtils.isCloseATag
-import utils.HtmlUtils.isImageDivTag
-import utils.HtmlUtils.readTagTitle
+import utils.grabHrefFromLinkTag
+import utils.isCloseATag
+import utils.isImageDivTag
+import utils.readTagTitle
 import utils.ResourceOpener.closeQuietly
 import java.io.IOException
 
