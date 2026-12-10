@@ -36,10 +36,9 @@ class InternetEater private constructor(
 ) {
     /**
      * The different types of pages that contain images
-     * TODO (NOW): Set automated to be the default page type!
      */
     enum class PageType {
-        /** Use intelligence (not gen AI) to download. Type 1. */
+        /** Use intelligence (not gen AI) to download. Type 1. Default. */
         AUTOMATED,
 
         /**
@@ -67,7 +66,12 @@ class InternetEater private constructor(
 
 
         companion object {
-            fun fromOrdinalString(str: String): PageType {
+            /** Returns the page type, or the default if null. */
+            fun fromOrdinalString(str: String?): PageType {
+                if (str == null) {
+                    // Default
+                    return AUTOMATED
+                }
                 val ordinal = str.toInt() - 1
                 require(ordinal >= 0) { "Page type starts at 1." }
                 require(ordinal < entries.size)
@@ -207,12 +211,9 @@ class InternetEater private constructor(
                 throw Exception("No arguments provided")
             }
 
-            if (justArgs.size < 2) {
-                throw Exception("Too few args. Give a URL and page type")
-            }
-
             val urlString = justArgs[0]
-            return when (PageType.fromOrdinalString(justArgs[1])) {
+            val pageType = PageType.fromOrdinalString(justArgs.getOrNull(1))
+            return when (pageType) {
                 PageType.RABBIT_HOLE -> buildRabbitHoleHandlerEater(urlString, justArgs)
                 PageType.AUTOMATED -> buildAutomatedHandler(urlString, justArgs)
                 else -> throw IllegalArgumentException("Unsupported page type")
@@ -287,7 +288,7 @@ class InternetEater private constructor(
             urlString: String,
             args: List<String>
         ): InternetEater {
-            require(args.size == 2) { "Number of args are wrong" }
+            require(args.size in 1..2) { "Number of args are wrong" }
 
             val sharedDownloader = createDownloader()
             val automatedHandler = AutomatedHandler(urlString, sharedDownloader)

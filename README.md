@@ -16,13 +16,13 @@ mvn package
 Then run `main.InternetEater` from an IDE or with a Kotlin/Java executable launch configuration.
 ## Usage
 ```text
-[options] <gallery-url> 1
+[options] <gallery-url> [page-type]
 ```
-Page type `1` selects **AUTOMATED** mode. For example:
+The page type is optional and defaults to **AUTOMATED** (`1`). For example:
 ```text
--n https://example.com/gallery 1
+-n https://example.com/gallery
 ```
-Options must appear before the URL and page-type arguments.
+Options may appear before or after the URL and optional page-type argument.
 ## Command-line options
 | Option | Long option | Behavior |
 |---|---|---|
@@ -33,21 +33,21 @@ Options must appear before the URL and page-type arguments.
 | `-c` | `--reject-invalid-certs` | Enable TLS certificate validation (default: accepts all certificates). |
 Options may be combined:
 ```text
--n -t https://example.com/gallery 1
+-n -t https://example.com/gallery
 ```
 Options may also be placed after the URL and page-type arguments:
 ```text
-https://example.com/gallery 1 -n -t
+https://example.com/gallery -n -t
 ```
 
 ## Automated mode
-Use page type `1` for automated gallery downloading:
+Automated gallery downloading is the default. You may omit the page type or specify `1`:
 ```text
-<gallery-url> 1
+<gallery-url> [1]
 ```
 For example:
 ```text
-https://example.com/gallery 1
+https://example.com/gallery
 ```
 The automated handler creates a downloader that skips files that already exist.
 ## Other page types
